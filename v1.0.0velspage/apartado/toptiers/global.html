@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <title>Página en mantenimiento</title>
+  <style>
+    :root{
+      --bg1:#0f172a; /* midnight */
+      --bg2:#072144; /* deep blue */
+      --accent:#06b6d4; /* cyan */
+      --muted:#94a3b8;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(ellipse at 10% 10%, rgba(6,182,212,0.06), transparent 10%),
+                  linear-gradient(135deg,var(--bg1), var(--bg2));
+      color: #e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:grid;
+      place-items:center;
+      padding:2rem;
+      overflow:hidden;
+    }
+
+    .bg-waves{
+      position: absolute; inset:0; z-index:0; pointer-events:none; opacity:0.12;
+      background: repeating-linear-gradient(120deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 40px);
+      animation: slide 16s linear infinite;
+    }
+    @keyframes slide{from{background-position:0 0}to{background-position:1000px 0}}
+
+    .card{
+      position:relative; z-index:2; width:min(920px,96%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:18px; padding:3rem; display:flex; gap:2rem; align-items:center;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px);
+    }
+
+    .icon-wrap{
+      width:140px; height:140px; min-width:140px; display:grid; place-items:center;
+      border-radius:14px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+    }
+
+    /* gear with wobble */
+    .gear{
+      width:100px;height:100px;display:block;transform-origin:center;
+      animation: spin 6s linear infinite, wobble 2s ease-in-out infinite;
+    }
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes wobble{
+      0%,100%{transform:scale(1) rotate(0deg)}
+      25%{transform:scale(1.05) rotate(3deg)}
+      50%{transform:scale(0.95) rotate(-3deg)}
+      75%{transform:scale(1.03) rotate(2deg)}
+    }
+
+    .float{animation:float 4s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+    .content{flex:1}
+    h1{font-size:clamp(1.5rem,3.5vw,2.4rem);letter-spacing:-0.02em;margin-bottom:0.6rem}
+    p.lead{color:var(--muted);margin-bottom:1rem}
+
+    .status{
+      display:inline-flex; gap:.6rem; align-items:center; padding:.5rem 0.8rem; border-radius:999px;
+      background: linear-gradient(90deg, rgba(6,182,212,0.08), rgba(9,75,121,0.02)); color:var(--accent);
+      font-weight:600; font-size:.95rem; box-shadow: 0 6px 18px rgba(6,182,212,0.04);
+    }
+
+    .dots{display:inline-flex; gap:6px; margin-left:6px}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);opacity:.9; animation:bounce 1.2s infinite}
+    .dot:nth-child(2){animation-delay:.15s}
+    .dot:nth-child(3){animation-delay:.3s}
+    @keyframes bounce{
+      0%,80%,100%{transform:translateY(0)}
+      40%{transform:translateY(-6px)}
+    }
+
+    .note{margin-top:.9rem;color:var(--muted);font-size:.92rem}
+
+    @media (max-width:720px){
+      .card{flex-direction:column;align-items:center;padding:2rem}
+      .icon-wrap{margin-bottom:.6rem}
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      .bg-waves, .gear, .float, .dot{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-waves" aria-hidden="true"></div>
+
+  <main id="app" role="main" aria-labelledby="titulo">
+    <section class="card" aria-label="Página en mantenimiento">
+      <div class="icon-wrap float" aria-hidden="true">
+        <svg class="gear" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);opacity:0.95">
+            <circle cx="50" cy="50" r="12" style="fill:rgba(6,182,212,0.12);stroke:rgba(6,182,212,0.9);stroke-width:2.5"/>
+            <g transform="translate(0,0)">
+              <path d="M82 45h8v10h-8a31 31 0 0 1-3 7l5 6-7 7-6-5a31 31 0 0 1-7 3v8h-10v-8a31 31 0 0 1-7-3l-6 5-7-7 5-6a31 31 0 0 1-3-7H10V45h8a31 31 0 0 1 3-7l-5-6 7-7 6 5a31 31 0 0 1 7-3V6h10v8a31 31 0 0 1 7 3l6-5 7 7-5 6a31 31 0 0 1 3 7z"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="content">
+        <h1 id="titulo">Página en mantenimiento</h1>
+        <p class="lead">Estamos realizando mejoras para darte una mejor experiencia. Volveremos en breve.</p>
+
+        <div class="status" role="status" aria-live="polite">
+          En progreso
+          <span class="dots" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </span>
+        </div>
+
+        <p class="note">Si necesitas contactarnos, comunicate con nosotros en <a href="https://discord.gg/RcbvCPzZyv" style="color:var(--accent);text-decoration:underline;">VELS Community Discord</a>.</p>
+      </div>
+    </section>
+
+    <p style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">Sitio temporal en mantenimiento. Tiempo estimado: variable.</p>
+  </main>
+</body>
+</html>
