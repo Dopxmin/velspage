@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Tier List Minecraft PvP</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      min-height: 100vh;
+      color: white;
+    }
+    
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 215, 0, 0.3);
+      border-top: 4px solid #ffd700;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      color: #ffd700;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    
+    .admin-container {
+      display: none;
+    }
+    
+    .admin-container.loaded {
+      display: block;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/admin-BC89vVZk.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modalities-CVTCkvnq.js">
+</head>
+<body>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Iniciando Panel Admin...</div>
+  </div>
+  
+
+  <div id="adminContainer" class="admin-container">
+
+  </div>
+
+
+  
+  <script>
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loadingScreen = document.getElementById('loadingScreen');
+        const adminContainer = document.getElementById('adminContainer');
+        
+        if (loadingScreen) {
+          loadingScreen.style.display = 'none';
+        }
+        
+        if (adminContainer) {
+          adminContainer.classList.add('loaded');
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
