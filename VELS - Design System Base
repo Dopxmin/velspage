@@ -1,0 +1,102 @@
+VELS — Design System Base
+
+Purpose: Archivo de referencia para mantener la identidad visual de
+futuras páginas. Todas las páginas deben reutilizar estas variables,
+escalas, estilos y componentes.
+
+PALETA PRINCIPAL
+
+–dark: #101630 –dark-mid: #171f43 –dark-light: #1e295b –asvel: #e8edf2
+–darkGrwhite: #c8d4e0
+
+Textos: –text: #ffffff –text-sub: rgba(255,255,255,0.65) –text-muted:
+#a0aec0
+
+Estados: –green: #38d39f –red: #f87171 –yellow: #fbbf24
+
+SUPERFICIES / GLASS
+
+–glass-bg: rgba(23,31,67,0.6) –glass-border: rgba(217,232,236,0.14)
+
+Estilo general: - Fondos oscuros azul frío - Efectos glassmorphism -
+Bordes sutiles - Sombras suaves - Contraste plateado/blanco
+
+LAYOUT
+
+Header: 64px
+
+Hero: 520px
+
+Container: max-width: 1100px padding horizontal: 1.5rem
+
+ESPACIADOS
+
+xs: 0.35rem sm: 0.5rem md: 0.75rem lg: 1.25rem xl: 1.75rem 2xl: 2.5rem
+
+TIPOGRAFÍA
+
+Display: “Bebas Neue”, sans-serif
+
+Body: “Poppins”, sans-serif
+
+Características: - Títulos con estilo fuerte - Letter spacing amplio -
+Texto limpio y moderno
+
+BORDES
+
+Radius: sm: 6px md: 8px lg: 10px xl: 14px 2xl: 20px 3xl: 24px pill:
+999px
+
+INPUTS
+
+Altura: 32px
+
+Estilo: - Compactos - Fondo transparente - Border blanco con baja
+opacidad - Focus con brillo suave
+
+BOTONES
+
+Estilo: - Compactos - Bordes redondeados - Animación hover ligera -
+Primario con gradiente plateado
+
+Primario: gradient-accent: linear-gradient(135deg, #e8edf2, #c8d4e0)
+
+Secundarios: Glass oscuro con borde sutil
+
+SOMBRAS
+
+Cards: 0 16px 48px rgba(0,0,0,0.3)
+
+Auth cards: Sombras profundas con brillo azul mínimo
+
+Modal: 0 24px 64px rgba(0,0,0,0.55)
+
+ANIMACIONES
+
+Transiciones: fast: 0.2s ease
+
+base: 0.25s ease
+
+slow: 0.3s ease
+
+spring: 0.35s cubic-bezier(0.34,1.56,0.64,1)
+
+COMPONENTES BASE
+
+Usar siempre:
+
+.container .header .hero .card .auth-card .btn .btn-accent .btn-ghost
+.btn-danger .form-input .toast .modal-overlay .modal-card
+
+REGLAS VISUALES
+
+1.  No usar colores fuera de la paleta sin motivo.
+2.  Mantener fondos azul oscuro frío.
+3.  Usar blanco/plata para elementos importantes.
+4.  Usar verde únicamente para éxito/activo.
+5.  Usar rojo únicamente para errores/eliminar.
+6.  Mantener estética similar a GitHub/Supabase: compacta, limpia y
+    profesional.
+
+IDENTIDAD: VELS HOSTING Dark + Cold Blue + Silver UI Glassmorphism
+moderno
