@@ -1,102 +1,331 @@
-VELS — Design System Base
+# VELS DESIGN SYSTEM
+## Documentación Oficial del Sistema de Diseño Base
 
-Purpose: Archivo de referencia para mantener la identidad visual de
-futuras páginas. Todas las páginas deben reutilizar estas variables,
-escalas, estilos y componentes.
+---
 
-PALETA PRINCIPAL
+## 1. PROPÓSITO
 
-–dark: #101630 –dark-mid: #171f43 –dark-light: #1e295b –asvel: #e8edf2
-–darkGrwhite: #c8d4e0
+Este documento establece los estándares visuales, componentes y reglas de diseño para todas las páginas y productos de la comunidad VELS. Su objetivo es garantizar consistencia visual, coherencia de marca y escalabilidad del diseño a través de todos los puntos de contacto digitales.
 
-Textos: –text: #ffffff –text-sub: rgba(255,255,255,0.65) –text-muted:
-#a0aec0
+**Principio fundamental:** Todas las páginas de VELS comparten este diseño base. El único elemento que varía entre páginas es el color principal de acento, adaptado al contexto específico de cada sección o producto.
 
-Estados: –green: #38d39f –red: #f87171 –yellow: #fbbf24
+---
 
-SUPERFICIES / GLASS
+## 2. IDENTIDAD VISUAL
 
-–glass-bg: rgba(23,31,67,0.6) –glass-border: rgba(217,232,236,0.14)
+### 2.1 Filosofía de Diseño
+- **Estética:** Dark + Cold Blue + Purple + Silver UI
+- **Técnica:** Glassmorphism moderno
+- **Referencia:** Estilo compacto, limpio y profesional (similar a GitHub/Supabase)
+- **Sensación:** Tecnológica, premium, comunidad unida
 
-Estilo general: - Fondos oscuros azul frío - Efectos glassmorphism -
-Bordes sutiles - Sombras suaves - Contraste plateado/blanco
+### 2.2 Fundamentos Visuales
+- Fondos oscuros azul frío
+- Efectos glassmorphism con backdrop-filter
+- Bordes sutiles y translúcidos
+- Sombras suaves y profundas
+- Contraste plateado/blanco para legibilidad
+- Animaciones fluidas y modernas
 
-LAYOUT
+---
 
-Header: 64px
+## 3. PALETA DE COLORES
 
-Hero: 520px
+### 3.1 Colores Base (Inmutables)
+Estos colores nunca cambian entre páginas. Son la identidad visual raíz de VELS.
 
-Container: max-width: 1100px padding horizontal: 1.5rem
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--dark` | `#101630` | Fondo principal |
+| `--dark-mid` | `#171f43` | Fondo secundario, cards |
+| `--dark-light` | `#1e295b` | Fondo terciario, elementos elevados |
+| `--asvel` | `#e8edf2` | Texto plateado brillante |
+| `--darkGrwhite` | `#c8d4e0` | Texto plateado suave |
+| `--text` | `#ffffff` | Texto principal |
+| `--text-sub` | `rgba(255,255,255,0.65)` | Texto secundario |
+| `--text-muted` | `#a0aec0` | Texto terciario, descripciones |
 
-ESPACIADOS
+### 3.2 Colores de Estado (Inmutables)
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--green` | `#38d39f` | Éxito, activo, confirmado |
+| `--red` | `#f87171` | Error, eliminar, peligro |
+| `--yellow` | `#fbbf24` | Advertencia, pendiente |
 
-xs: 0.35rem sm: 0.5rem md: 0.75rem lg: 1.25rem xl: 1.75rem 2xl: 2.5rem
+> **REGLA:** Verde únicamente para éxito/activo. Rojo únicamente para errores/eliminar.
 
-TIPOGRAFÍA
+### 3.3 Color Principal Variable (Por Página)
+Este es el ÚNICO elemento que cambia entre páginas de VELS.
 
-Display: “Bebas Neue”, sans-serif
+| Página / Contexto | Color Principal | Uso |
+|-------------------|-----------------|-----|
+| Página principal / Comunidad | `#b9a3cc` (Púrpura) | Branding general |
+| Producto A | [Definir] | Acento específico |
+| Producto B | [Definir] | Acento específico |
+| Eventos | [Definir] | Acento específico |
 
-Body: “Poppins”, sans-serif
+**Variables del color principal:**
+```css
+--accent-primary: #b9a3cc;        /* Color principal de la página */
+--accent-primary-light: #d4c4e0;  /* Versión clara */
+--accent-primary-dark: #9a82b0;   /* Versión oscura */
+```
 
-Características: - Títulos con estilo fuerte - Letter spacing amplio -
-Texto limpio y moderno
+**Aplicaciones del color principal:**
+- Logo y branding
+- Botones primarios (`.btn-primary`, `.btn-accent`)
+- Highlights de títulos (`.hero-title .highlight`)
+- Badges y etiquetas
+- Timeline markers y fechas
+- Iconos de feature cards
+- Hover states de navegación
+- Bordes de cards en hover
+- Focus states de inputs
+- Scrollbar hover
+- Text selection
 
-BORDES
+### 3.4 Superficies Glass (Inmutables)
+```css
+--glass-bg: rgba(23, 31, 67, 0.6);
+--glass-border: rgba(217, 232, 236, 0.14);
+--glass-border-primary: rgba(185, 163, 204, 0.2); /* Adaptar al color principal */
+```
 
-Radius: sm: 6px md: 8px lg: 10px xl: 14px 2xl: 20px 3xl: 24px pill:
-999px
+---
 
-INPUTS
+## 4. TIPOGRAFÍA
 
-Altura: 32px
+### 4.1 Familias Tipográficas
+| Uso | Fuente | Fallback |
+|-----|--------|----------|
+| Display / Títulos | "Bebas Neue" | sans-serif |
+| Body / UI / Todo lo demás | "Poppins" | sans-serif |
 
-Estilo: - Compactos - Fondo transparente - Border blanco con baja
-opacidad - Focus con brillo suave
+### 4.2 Cargar Fuentes
+```html
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
 
-BOTONES
+### 4.3 Características Tipográficas
+- **Títulos:** Estilo fuerte, letter spacing amplio (`0.06em - 0.12em`)
+- **Body:** Texto limpio y moderno, legible en fondos oscuros
+- **Badges/Labels:** Uppercase, letter spacing `0.12em`, font-weight 600
 
-Estilo: - Compactos - Bordes redondeados - Animación hover ligera -
-Primario con gradiente plateado
+---
 
-Primario: gradient-accent: linear-gradient(135deg, #e8edf2, #c8d4e0)
+## 5. ESPACIADO
 
-Secundarios: Glass oscuro con borde sutil
+### 5.1 Sistema de Espaciado
+| Token | Valor | Uso Típico |
+|-------|-------|------------|
+| `--space-xs` | `0.35rem` | Badges, tags, márgenes internos pequeños |
+| `--space-sm` | `0.5rem` | Gaps entre elementos, padding compacto |
+| `--space-md` | `0.75rem` | Padding de inputs, botones |
+| `--space-lg` | `1.25rem` | Padding de cards, secciones |
+| `--space-xl` | `1.75rem` | Separación entre secciones |
+| `--space-2xl` | `2.5rem` | Padding de secciones grandes |
 
-SOMBRAS
+### 5.2 Layout Base
+| Elemento | Valor |
+|----------|-------|
+| Header height | `64px` |
+| Hero min-height | `520px` |
+| Container max-width | `1100px` |
+| Container padding | `0 1.5rem` |
 
-Cards: 0 16px 48px rgba(0,0,0,0.3)
+---
 
-Auth cards: Sombras profundas con brillo azul mínimo
+## 6. BORDES Y RADIUS
 
-Modal: 0 24px 64px rgba(0,0,0,0.55)
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--radius-sm` | `6px` | Inputs, elementos pequeños |
+| `--radius-md` | `8px` | Botones, badges |
+| `--radius-lg` | `10px` | Cards, contenedores |
+| `--radius-xl` | `14px` | Feature icons, elementos destacados |
+| `--radius-2xl` | `20px` | Auth cards, modales |
+| `--radius-3xl` | `24px` | Elementos grandes |
+| `--radius-pill` | `999px` | Badges, tags, botones redondeados |
 
-ANIMACIONES
+---
 
-Transiciones: fast: 0.2s ease
+## 7. SOMBRAS
 
-base: 0.25s ease
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--shadow-card` | `0 16px 48px rgba(0,0,0,0.3)` | Tarjetas generales |
+| `--shadow-modal` | `0 24px 64px rgba(0,0,0,0.55)` | Modales, overlays |
+| `--shadow-glow-primary` | `0 0 20px rgba(185,163,204,0.15)` | Glow del color principal |
 
-slow: 0.3s ease
+---
 
-spring: 0.35s cubic-bezier(0.34,1.56,0.64,1)
+## 8. ANIMACIONES
 
-COMPONENTES BASE
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--transition-fast` | `0.2s ease` | Hover rápidos, color changes |
+| `--transition-base` | `0.25s ease` | Transiciones estándar |
+| `--transition-slow` | `0.3s ease` | Transformaciones, apariciones |
+| `--transition-spring` | `0.35s cubic-bezier(0.34,1.56,0.64,1)` | Modales, toasts, elementos emergentes |
 
-Usar siempre:
+---
 
-.container .header .hero .card .auth-card .btn .btn-accent .btn-ghost
-.btn-danger .form-input .toast .modal-overlay .modal-card
+## 9. COMPONENTES BASE
 
-REGLAS VISUALES
+### 9.1 Botones
 
-1.  No usar colores fuera de la paleta sin motivo.
-2.  Mantener fondos azul oscuro frío.
-3.  Usar blanco/plata para elementos importantes.
-4.  Usar verde únicamente para éxito/activo.
-5.  Usar rojo únicamente para errores/eliminar.
-6.  Mantener estética similar a GitHub/Supabase: compacta, limpia y
-    profesional.
+Todos los botones tienen:
+- Altura: `32px` (compactos)
+- Bordes redondeados
+- Animación hover ligera (translateY + brightness)
+- Font: Poppins, 0.875rem, weight 500
 
-IDENTIDAD: VELS HOSTING Dark + Cold Blue + Silver UI Glassmorphism
-moderno
+| Clase | Estilo | Uso |
+|-------|--------|-----|
+| `.btn-primary` | Gradiente del color principal | Acción principal |
+| `.btn-accent` | Gradiente del color principal | Sinónimo de primary |
+| `.btn-silver` | Gradiente plateado | Acción secundaria destacada |
+| `.btn-outline` | Glass oscuro + borde sutil | Acción secundaria |
+| `.btn-ghost` | Transparente | Acción terciaria |
+| `.btn-danger` | Rojo translúcido | Eliminar, cancelar |
+| `.btn-lg` | Tamaño aumentado | CTAs importantes |
+
+### 9.2 Inputs
+- Altura: `32px`
+- Fondo: transparente
+- Borde: blanco con baja opacidad (`--glass-border`)
+- Focus: brillo suave del color principal + ring
+
+### 9.3 Cards
+
+**`.card`**
+- Fondo: `--dark-mid`
+- Borde: `--glass-border`
+- Border-radius: `--radius-lg`
+- Sombra: `--shadow-card`
+- Hover: borde iluminado + elevación
+
+**`.auth-card`**
+- Glassmorphism intenso (blur 20px)
+- Sombra profunda + glow del color principal
+- Border-radius: `--radius-2xl`
+
+### 9.4 Toast
+- Posición: fixed bottom-right
+- Glassmorphism con blur
+- Estados: `.success` (verde), `.error` (rojo), `.warning` (amarillo)
+- Animación: spring desde abajo
+
+### 9.5 Modal
+- Overlay: fondo oscuro 80% + blur
+- Card: glassmorphism intenso (blur 24px)
+- Animación: scale spring
+
+---
+
+## 10. REGLAS VISUALES OBLIGATORIAS
+
+1. **NO usar colores fuera de la paleta** sin motivo justificado
+2. **Mantener fondos azul oscuro frío** en todas las páginas
+3. **Usar blanco/plata para elementos importantes** de texto
+4. **Usar verde únicamente para éxito/activo**
+5. **Usar rojo únicamente para errores/eliminar**
+6. **Mantener estética compacta, limpia y profesional**
+7. **El color principal es el ÚNICO elemento variable** entre páginas
+8. **Todos los demás tokens (espaciado, tipografía, sombras, glass)** son inmutables
+
+---
+
+## 11. GUÍA DE IMPLEMENTACIÓN POR PÁGINA
+
+### Para crear una nueva página de VELS:
+
+1. **Copiar el CSS base** (`vels-design-system.css`)
+2. **Definir el color principal** de esa página:
+   ```css
+   :root {
+     --accent-primary: #TU_COLOR;
+     --accent-primary-light: #TU_COLOR_CLARO;
+     --accent-primary-dark: #TU_COLOR_OSCURO;
+   }
+   ```
+3. **Reemplazar referencias** al color púrpura base:
+   - `--accent-purple` → `--accent-primary`
+   - `--accent-purple-light` → `--accent-primary-light`
+   - `--accent-purple-dark` → `--accent-primary-dark`
+   - `--glass-border-purple` → `--glass-border-primary`
+   - `--shadow-glow-purple` → `--shadow-glow-primary`
+   - `--gradient-purple` → `--gradient-primary`
+4. **Mantener TODO lo demás exactamente igual**
+5. **Usar los componentes base** listados en la sección 9
+
+### Ejemplo de adaptación para una nueva página:
+
+```css
+/* === PÁGINA: VELS STORE === */
+/* Hereda todo del Design System Base */
+
+:root {
+  /* Color principal específico de VELS Store */
+  --accent-primary: #7c9ae8;        /* Azul eléctrico */
+  --accent-primary-light: #a8baf0;
+  --accent-primary-dark: #5a7bd4;
+
+  /* Gradientes adaptados */
+  --gradient-primary: linear-gradient(135deg, #7c9ae8, #a8baf0);
+
+  /* Glass y glow adaptados */
+  --glass-border-primary: rgba(124, 154, 232, 0.2);
+  --shadow-glow-primary: 0 0 20px rgba(124, 154, 232, 0.15);
+}
+
+/* El resto del CSS se mantiene idéntico al base */
+```
+
+---
+
+## 12. CHECKLIST DE CONSISTENCIA
+
+Antes de publicar cualquier página de VELS, verificar:
+
+- [ ] Fondo es `--dark` (#101630)
+- [ ] Cards usan `--dark-mid` (#171f43)
+- [ ] Texto principal es blanco
+- [ ] Texto secundario usa `--text-sub`
+- [ ] Header mide 64px con glassmorphism
+- [ ] Container max-width es 1100px
+- [ ] Botones miden 32px de alto
+- [ ] Inputs son transparentes con borde sutil
+- [ ] Animaciones usan los tokens definidos
+- [ ] El color principal está correctamente aplicado en:
+  - [ ] Logo
+  - [ ] Botones primarios
+  - [ ] Highlights de títulos
+  - [ ] Badges
+  - [ ] Timeline
+  - [ ] Feature icons
+  - [ ] Hover states
+  - [ ] Focus states
+  - [ ] Scrollbar
+
+---
+
+## 13. VERSIONADO
+
+| Versión | Fecha | Cambios |
+|---------|-------|---------|
+| 1.0.0 | 2026-06-18 | Versión inicial del Design System VELS |
+
+---
+
+## 14. CONTACTO Y MANTENIMIENTO
+
+Este Design System es propiedad de la comunidad VELS. Cualquier modificación debe ser aprobada para mantener la consistencia visual across todas las páginas.
+
+**Mantenedor:** [Equipo de Diseño VELS]
+**Revisión:** Cada 3 meses o cuando se añada una nueva página significativa
+
+---
+
+*Documento generado automáticamente. Última actualización: 2026-06-18*
+*VELS Design System v1.0.0*
