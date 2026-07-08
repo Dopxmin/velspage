@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>VELS FS | Archivos</title>
+        <link rel="icon" href="favicon.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap"
+            rel="stylesheet" />
+        <link rel="stylesheet" href="assets/filespot.css" />
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    </head>
+    <body>
+        <header class="vels-header" id="header">
+            <div class="vels-header-container">
+                <a href="https://discord.com/invite/RcbvCPzZyv" class="vels-logo">VELS FileSpot</a>
+
+                <nav class="vels-desktop-nav">
+                    <a href="https://vels.page">Página Principal</a>
+                </nav>
+
+                <a href="https://discord.gg/RcbvCPzZyv" target="_blank" class="vels-btn-primary">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Discord
+                </a>
+
+                <button class="vels-mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+
+            <nav class="vels-mobile-nav" id="mobileNav">
+                <a href="https://vels.page">Página principal</a>
+                <a href="https://discord.gg/RcbvCPzZyv" target="_blank">Unirse a Discord</a>
+            </nav>
+        </header>
+
+        <main class="page-main">
+            <div class="container">
+                <div class="section-bar">
+                    <h2>ARCHIVOS</h2>
+                    <p>Haz clic en cualquier archivo para ver detalles y descargar</p>
+                </div>
+                <div class="files-grid" id="files-grid">
+                    <div class="empty-state">
+                        <img src="assets/img/empty.webp" alt="No hay archivos" class="empty-icon" />
+                        <h3>Cargando…</h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="detail-overlay" class="detail-overlay hidden">
+            <div class="detail-hero">
+                <img id="d-bg" class="detail-hero-bg" src="" alt="" />
+                <div class="detail-hero-grad"></div>
+                <div class="detail-hero-inner container">
+                    <img id="d-cover" class="detail-cover" src="" alt="" />
+                    <div>
+                        <h1 class="detail-title" id="d-title"></h1>
+                        <span class="detail-tag">Archivo ZIP</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-body">
+                <div class="detail-actions">
+                    <button class="btn btn-ghost" onclick="closeDetail()">← Volver</button>
+                    <button class="btn btn-accent" id="d-dl-btn">⬇ Descargar</button>
+                </div>
+
+                <p class="section-heading">Descripción</p>
+                <p class="detail-description" id="d-desc"></p>
+
+                <div id="d-gallery-sec" class="gallery-section" style="display: none">
+                    <p class="section-heading">Galería</p>
+                    <div class="gallery-viewer-wrap" id="d-gallery-wrap">
+                        <div class="gallery-viewer" id="d-gallery"></div>
+                    </div>
+                    <button class="gallery-more-btn" id="d-gallery-more" style="display: none"></button>
+                </div>
+
+                <div id="d-videos-sec" class="videos-section" style="display: none">
+                    <p class="section-heading">Videos donde se usa este archivo</p>
+                    <div class="videos-grid" id="d-videos"></div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="lightbox-overlay hidden"
+            id="lightbox-overlay"
+            onclick="if (event.target === this) closeLightbox();">
+            <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)" aria-label="Anterior">‹</button>
+            <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+            <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)" aria-label="Siguiente">›</button>
+            <button class="lightbox-close" onclick="closeLightbox()" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <div class="header-container">
+                <div class="footer-content">
+                    <div class="footer-brand">
+                        <span class="logo">VELS</span>
+                        <p>&copy; 2026 VELS</p>
+                        <p class="footer-tagline">Vivientes En El Limite Social</p>
+                    </div>
+
+                    <div class="footer-links">
+                        <h4>Redes</h4>
+                        <a href="https://www.tiktok.com/@velscommunity" target="_blank"> TikTok </a>
+                    </div>
+
+                    <div class="footer-links">
+                        <h4>Comunidad</h4>
+                        <a href="https://discord.gg/RcbvCPzZyv" target="_blank"> Discord </a>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p>Hecho con pasion por la comunidad VELS</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- JS separado — el orden importa -->
+        <script src="assets/js/header.js"></script>
+        <script src="assets/js/supabase-client.js"></script>
+        <script src="assets/js/utils.js"></script>
+        <script src="assets/js/embeds.js"></script>
+        <script src="assets/js/public.js"></script>
+    </body>
+</html>

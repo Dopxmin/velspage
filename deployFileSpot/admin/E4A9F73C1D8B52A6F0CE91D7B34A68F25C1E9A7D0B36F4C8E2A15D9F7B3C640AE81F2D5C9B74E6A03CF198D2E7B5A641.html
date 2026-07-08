@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>VELS Files — Admin</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap"
+            rel="stylesheet" />
+        <link rel="stylesheet" href="../assets/filespot.css" />
+        <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    </head>
+    <body>
+        <!-- AUTH SCREEN -->
+        <div id="auth-screen" class="auth-body">
+            <div class="auth-bg"></div>
+            <main class="auth-main">
+                <div class="auth-card" id="auth-card">
+                    <div class="auth-icon">
+                        <svg
+                            width="22"
+                            height="22"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </div>
+
+                    <h1 class="auth-title">Admin</h1>
+                    <p class="auth-desc">
+                        Inicia sesión para acceder al panel de administración de <strong>VELS Files</strong>.
+                    </p>
+
+                    <div class="form-group">
+                        <label class="form-label">Correo</label>
+                        <input
+                            class="form-input"
+                            type="email"
+                            id="email-input"
+                            placeholder="admin@velspage.com"
+                            autocomplete="username" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input
+                            class="form-input"
+                            type="password"
+                            id="pw-input"
+                            placeholder="••••••••"
+                            autocomplete="current-password"
+                            onkeydown="if (event.key === 'Enter') checkPw();" />
+                    </div>
+
+                    <p
+                        id="pw-error"
+                        style="
+                            font-size: var(--text-xs);
+                            color: var(--red);
+                            text-align: center;
+                            margin-bottom: var(--space-md);
+                            min-height: 1.2em;
+                        "></p>
+
+                    <button class="btn btn-accent btn-full" id="login-btn" onclick="checkPw()">Entrar</button>
+
+                    <a
+                        href="../index.html"
+                        class="btn-link small"
+                        style="text-align: center; margin-top: var(--space-lg)">
+                        ← Volver al inicio
+                    </a>
+                </div>
+            </main>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="dash-body hidden">
+            <header class="header scrolled">
+                <div class="container">
+                    <div class="header-inner">
+                        <span class="logo">VELS Files</span>
+                        <div class="header-user">
+                            <span class="header-email" id="header-email">Panel Admin</span>
+                            <a href="../index.html" class="btn btn-ghost btn-sm" style="text-decoration: none"
+                                >Ver sitio</a
+                            >
+                            <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="dash-main">
+                <div class="container">
+                    <div class="dash-welcome">
+                        <div>
+                            <h2 class="dash-title">Archivos</h2>
+                            <p class="dash-subtitle">Gestiona los archivos públicos disponibles para descarga</p>
+                        </div>
+                        <button class="btn btn-accent" onclick="openModal()">+ Subir archivo</button>
+                    </div>
+
+                    <div id="admin-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📂</div>
+                            <h3>Sin archivos</h3>
+                            <p>Sube tu primer archivo con el botón de arriba</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- UPLOAD/EDIT MODAL -->
+        <div class="modal-overlay" id="modal-overlay">
+            <div class="modal-card">
+                <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">×</button>
+                <h2 class="modal-title">Subir Archivo</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre <span class="required">*</span></label>
+                    <input
+                        class="form-input"
+                        type="text"
+                        id="f-name"
+                        placeholder="Ej: Pack de texturas HD v2"
+                        maxlength="80" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea
+                        class="form-input"
+                        id="f-desc"
+                        rows="3"
+                        placeholder="Describe el contenido, para qué sirve, requisitos, etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Archivo .zip <span class="required">*</span></label>
+                    <label class="file-drop">
+                        <input type="file" id="f-zip" accept=".zip" onchange="onFileChange('f-zip', 'zip-name')" />
+                        <p class="file-drop-text">📦 Haz clic para seleccionar el <strong>.zip</strong></p>
+                        <p class="file-drop-name" id="zip-name"></p>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Imagen de portada (ícono) <span class="required">*</span></label>
+                    <label class="file-drop">
+                        <input
+                            type="file"
+                            id="f-cover"
+                            accept="image/*"
+                            onchange="
+                                onFileChange('f-cover', 'cover-name');
+                                previewImg('f-cover', 'prev-cover');
+                            " />
+                        <p class="file-drop-text">🖼 Imagen cuadrada recomendada — aparece como ícono en la tarjeta</p>
+                        <p class="file-drop-name" id="cover-name"></p>
+                    </label>
+                    <img class="img-preview" id="prev-cover" alt="Preview portada" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Imagen de fondo (banner)</label>
+                    <label class="file-drop">
+                        <input
+                            type="file"
+                            id="f-bg"
+                            accept="image/*"
+                            onchange="
+                                onFileChange('f-bg', 'bg-name');
+                                previewImg('f-bg', 'prev-bg');
+                            " />
+                        <p class="file-drop-text">🌄 Se usa como banner de la tarjeta y fondo de la vista detalle</p>
+                        <p class="file-drop-name" id="bg-name"></p>
+                    </label>
+                    <img class="img-preview" id="prev-bg" alt="Preview fondo" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Galería de imágenes</label>
+                    <label class="file-drop">
+                        <input
+                            type="file"
+                            id="f-gallery"
+                            accept="image/*"
+                            multiple
+                            onchange="
+                                onGalleryFilesAdded(this.files);
+                                this.value = '';
+                            " />
+                        <p class="file-drop-text">🖼 Agrega vistas previas del contenido — arrastra para reordenar</p>
+                    </label>
+                    <div class="gallery-list" id="gallery-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Enlace(s) de video</label>
+                    <div class="links-container" id="links-container">
+                        <div class="link-row">
+                            <input
+                                class="form-input"
+                                type="text"
+                                placeholder="https://www.tiktok.com/@usuario/video/..." />
+                            <button class="btn-rm-link" onclick="removeLink(this)" title="Quitar enlace">×</button>
+                        </div>
+                    </div>
+                    <button class="btn-add-link" onclick="addLink()">＋ Agregar otro enlace</button>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+                    <button class="btn btn-accent" id="upload-btn" onclick="doUpload()">Subir archivo</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <!-- JS separado — el orden importa -->
+        <script src="../assets/js/supabase-client.js"></script>
+        <script src="../assets/js/utils.js"></script>
+        <script src="../assets/js/storage-uploads.js"></script>
+        <script src="../assets/js/admin.js"></script>
+    </body>
+</html>
