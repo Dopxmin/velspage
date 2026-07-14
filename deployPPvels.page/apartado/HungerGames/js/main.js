@@ -40,14 +40,62 @@
    ═══════════════════════════════════════════════════════════ */
 
 // ── CONFIG ──────────────────────────────────────────────────
-const SUPABASE_URL = "https://ymptkktodbzmfwhqbajj.supabase.co";
-const SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltcHRra3RvZGJ6bWZ3aHFiYWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMzUzNTYsImV4cCI6MjA5NDcxMTM1Nn0.S9osMlyFNJiO6FQSHFWmG5HZ0kI-OTm6JHuB-rB6o2E";
-const ADMIN_PASSWORD = "minemora2026";
-// ────────────────────────────────────────────────────────────
+// ── HUNGER CROWN CONFIG (proyecto Supabase distinto al de Minemora) ──
+const HC_SUPABASE_URL = "https://amaqyntcpusoohafrsld.supabase.co";
+const HC_SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtYXF5bnRjcHVzb29oYWZyc2xkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTg4ODQsImV4cCI6MjA5NDE5NDg4NH0.HY7fylCygBZbh50FDf4LQIHXrbKiw1pOuq15k9woNJ8"; // pega la anon key de ese proyecto (Settings → API)
 
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const hcDb = createClient(HC_SUPABASE_URL, HC_SUPABASE_ANON_KEY);
+
+async function fetchHungerCrownPlayers() {
+    try {
+        const { data, error } = await hcDb
+            .from("jugadores_hunger_crown")
+            .select("nombre, pais, frase")
+            .eq("confirmado", true)
+            .order("created_at", { ascending: true });
+
+        if (error) throw error;
+        return data || [];
+    } catch (err) {
+        console.error("Error cargando Hunger Crown:", err.message);
+        return [];
+    }
+}
+
+function renderHungerCrown(players) {
+    const wrapper = document.getElementById("hunger-crown-list");
+
+    if (players.length === 0) {
+        wrapper.innerHTML =
+            '<p style="color:var(--text-muted); text-align:center; width:100%; padding:40px">Aún no hay tributos registrados.</p>';
+        return;
+    }
+
+    wrapper.innerHTML = players
+        .map(
+            (p) => `
+      <div class="podium-card">
+        <img
+          class="podium-skin"
+          src="${getSkinUrl(p.nombre, 80)}"
+          alt="${p.nombre}"
+          onerror="this.src='${getFallbackSkin()}'"
+          loading="lazy"
+        />
+        <div class="podium-name">${escapeHtml(p.nombre)}</div>
+        <div class="podium-stats">
+          <div class="podium-stat-row">
+            <span>País</span>
+            <span>${countryFlag(p.pais)} ${escapeHtml(p.pais)}</span>
+          </div>
+        </div>
+        ${p.frase ? `<div class="modal-quote" style="margin-top:10px;">"${escapeHtml(p.frase)}"</div>` : ""}
+      </div>
+    `,
+        )
+        .join("");
+}
 
 // ── STATE ────────────────────────────────────────────────────
 let allPlayers = [];
@@ -586,6 +634,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Load data
     loadAll();
+
+    fetchHungerCrownPlayers().then(renderHungerCrown); // nuevo
 
     // Navbar smooth scroll
     document.querySelectorAll('.nav-link[href^="#"]').forEach((link) => {

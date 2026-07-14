@@ -10,9 +10,9 @@
    ═══════════════════════════════════════════════════════════ */
 
 // ── CONFIG ───────────────────────────────────────────────────
-const SUPABASE_URL = "https://ymptkktodbzmfwhqbajj.supabase.co";
+const SUPABASE_URL = "https://amaqyntcpusoohafrsld.supabase.co";
 const SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltcHRra3RvZGJ6bWZ3aHFiYWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMzUzNTYsImV4cCI6MjA5NDcxMTM1Nn0.S9osMlyFNJiO6FQSHFWmG5HZ0kI-OTm6JHuB-rB6o2E";
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtYXF5bnRjcHVzb29oYWZyc2xkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTg4ODQsImV4cCI6MjA5NDE5NDg4NH0.HY7fylCygBZbh50FDf4LQIHXrbKiw1pOuq15k9woNJ8";
 // ─────────────────────────────────────────────────────────────
 
 // Email del único administrador permitido.
