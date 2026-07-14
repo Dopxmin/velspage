@@ -26,7 +26,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ── STATE ─────────────────────────────────────────────────────
 let allPlayers = [];
 let editingId = null;
-let pendingDeleteId = null;
+// let pendingDeleteId = null;
 
 // ── AUTH ──────────────────────────────────────────────────────
 async function initAuth() {
@@ -106,6 +106,7 @@ function showPanel() {
     document.getElementById("login-gate").style.display = "none";
     document.getElementById("admin-panel").classList.remove("hidden");
     loadAll();
+    loadTributos(); // nuevo
 }
 
 function showLoginError(msg) {
@@ -402,29 +403,29 @@ function renderTopList(containerId, players, valueFn) {
         .join("");
 }
 
-// ── DELETE CONFIRM ────────────────────────────────────────────
-function confirmDelete(id) {
-    const p = allPlayers.find((p) => p.id === id);
-    if (!p) return;
-    pendingDeleteId = id;
-    document.getElementById("confirm-msg").textContent =
-        `¿Seguro que quieres eliminar a "${p.username}"? Esta acción no se puede deshacer.`;
-    document.getElementById("confirm-modal").classList.remove("hidden");
-}
+// // ── DELETE CONFIRM ────────────────────────────────────────────
+// function confirmDelete(id) {
+//     const p = allPlayers.find((p) => p.id === id);
+//     if (!p) return;
+//     pendingDeleteId = id;
+//     document.getElementById("confirm-msg").textContent =
+//         `¿Seguro que quieres eliminar a "${p.username}"? Esta acción no se puede deshacer.`;
+//     document.getElementById("confirm-modal").classList.remove("hidden");
+// }
 
-async function executeDelete() {
-    if (!pendingDeleteId) return;
-    const p = allPlayers.find((p) => p.id === pendingDeleteId);
-    try {
-        await removePlayer(pendingDeleteId);
-        showToast(`${p?.username || "Jugador"} eliminado.`, "success");
-        pendingDeleteId = null;
-        document.getElementById("confirm-modal").classList.add("hidden");
-        await loadAll();
-    } catch (err) {
-        showToast("Error: " + err.message, "error");
-    }
-}
+// async function executeDelete() {
+//     if (!pendingDeleteId) return;
+//     const p = allPlayers.find((p) => p.id === pendingDeleteId);
+//     try {
+//         await removePlayer(pendingDeleteId);
+//         showToast(`${p?.username || "Jugador"} eliminado.`, "success");
+//         pendingDeleteId = null;
+//         document.getElementById("confirm-modal").classList.add("hidden");
+//         await loadAll();
+//     } catch (err) {
+//         showToast("Error: " + err.message, "error");
+//     }
+// }
 
 // ── TAB SWITCHING ─────────────────────────────────────────────
 function switchTab(tabId) {
@@ -449,9 +450,178 @@ function showToast(message, type = "info") {
     }, 3500);
 }
 
+// ── HUNGER CROWN (TRIBUTOS) ───────────────────────────────────
+let allTributos = [];
+let editingTributoId = null;
+
+async function fetchTributos() {
+    const { data, error } = await db
+        .from("jugadores_hunger_crown")
+        .select("*")
+        .order("created_at", { ascending: true });
+    if (error) {
+        showToast("Error: " + error.message, "error");
+        return [];
+    }
+    return data || [];
+}
+
+async function loadTributos() {
+    allTributos = await fetchTributos();
+    renderTributosTab();
+}
+
+function renderTributosTab(query = "") {
+    const grid = document.getElementById("tributos-grid");
+    const countEl = document.getElementById("tributo-count");
+
+    let list = allTributos;
+    if (query.trim()) {
+        const q = query.toLowerCase();
+        list = allTributos.filter(
+            (t) => t.nombre.toLowerCase().includes(q) || (t.pais && t.pais.toLowerCase().includes(q)),
+        );
+    }
+
+    countEl.textContent = `${list.length} tributo${list.length !== 1 ? "s" : ""}`;
+
+    if (list.length === 0) {
+        grid.innerHTML = `
+      <div style="grid-column:1/-1; padding:40px 0; color:var(--text-muted); font-size:0.9rem;">
+        No se encontraron tributos.
+      </div>`;
+        return;
+    }
+
+    grid.innerHTML = list
+        .map(
+            (t) => `
+    <div class="player-admin-card">
+      <img
+        class="pac-skin"
+        src="${getSkinUrl(t.nombre, 44)}"
+        alt="${t.nombre}"
+        onerror="this.src='${getFallback()}'"
+      />
+      <div class="pac-info">
+        <div class="pac-name">${escapeHtml(t.nombre)} ${t.pais ? countryFlag(t.pais) : ""}</div>
+        <div class="pac-meta">
+          ${t.confirmado ? '<span style="color:#4caf50;">✓ Confirmado</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
+          ${t.pais ? " · " + escapeHtml(t.pais) : ""}
+        </div>
+      </div>
+      <div class="pac-actions">
+        <button class="btn-edit btn-sm" onclick="startEditTributo(${t.id})">Editar</button>
+        <button class="btn-delete btn-sm" onclick="confirmDeleteTributo(${t.id})">Eliminar</button>
+      </div>
+    </div>
+  `,
+        )
+        .join("");
+}
+
+function startEditTributo(id) {
+    const t = allTributos.find((t) => t.id === id);
+    if (!t) return;
+    editingTributoId = id;
+    document.getElementById("tributo-edit-id").value = id;
+    document.getElementById("tributo-form-nombre").value = t.nombre || "";
+    document.getElementById("tributo-form-pais").value = t.pais || "";
+    document.getElementById("tributo-form-frase").value = t.frase || "";
+    document.getElementById("edit-tributo-modal").classList.remove("hidden");
+}
+
+async function saveTributoEdit() {
+    const nombre = document.getElementById("tributo-form-nombre").value.trim();
+    const pais = document.getElementById("tributo-form-pais").value.trim().toUpperCase();
+    const frase = document.getElementById("tributo-form-frase").value.trim();
+
+    if (!nombre) {
+        showToast("El nombre es obligatorio.", "error");
+        return;
+    }
+
+    try {
+        const { error } = await db
+            .from("jugadores_hunger_crown")
+            .update({ nombre, pais: pais || null, frase })
+            .eq("id", editingTributoId);
+        if (error) throw error;
+
+        showToast("Tributo actualizado ✓", "success");
+        document.getElementById("edit-tributo-modal").classList.add("hidden");
+        editingTributoId = null;
+        await loadTributos();
+    } catch (err) {
+        showToast("Error: " + err.message, "error");
+    }
+}
+
+// let pendingDeleteTributoId = null;
+
+// ── CONFIRM MODAL GENÉRICO (players y tributos) ──────────────
+let confirmAction = null; // función a ejecutar si el usuario confirma
+
+function confirmDelete(id) {
+    const p = allPlayers.find((p) => p.id === id);
+    if (!p) return;
+    document.getElementById("confirm-msg").textContent =
+        `¿Seguro que quieres eliminar a "${p.username}"? Esta acción no se puede deshacer.`;
+    confirmAction = async () => {
+        try {
+            await removePlayer(id);
+            showToast(`${p.username} eliminado.`, "success");
+            await loadAll();
+        } catch (err) {
+            showToast("Error: " + err.message, "error");
+        }
+    };
+    document.getElementById("confirm-modal").classList.remove("hidden");
+}
+
+function confirmDeleteTributo(id) {
+    const t = allTributos.find((t) => t.id === id);
+    if (!t) return;
+    document.getElementById("confirm-msg").textContent =
+        `¿Seguro que quieres eliminar al tributo "${t.nombre}"? Esta acción no se puede deshacer.`;
+    confirmAction = async () => {
+        try {
+            const { error } = await db.from("jugadores_hunger_crown").delete().eq("id", id);
+            if (error) throw error;
+            showToast(`${t.nombre} eliminado.`, "success");
+            await loadTributos();
+        } catch (err) {
+            showToast("Error: " + err.message, "error");
+        }
+    };
+    document.getElementById("confirm-modal").classList.remove("hidden");
+}
+
+async function executeConfirm() {
+    if (!confirmAction) return;
+    await confirmAction();
+    confirmAction = null;
+    document.getElementById("confirm-modal").classList.add("hidden");
+}
+
+window.startEditTributo = startEditTributo;
+window.confirmDeleteTributo = confirmDeleteTributo;
+
 // ── INIT ──────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
     initAuth();
+
+    // Búsqueda tributos
+    document.getElementById("tributos-search").addEventListener("input", (e) => {
+        renderTributosTab(e.target.value);
+    });
+
+    // Modal editar tributo
+    document.getElementById("tributo-edit-save").addEventListener("click", saveTributoEdit);
+    document.getElementById("tributo-edit-cancel").addEventListener("click", () => {
+        document.getElementById("edit-tributo-modal").classList.add("hidden");
+        editingTributoId = null;
+    });
 
     // Login form
     document.getElementById("login-btn").addEventListener("click", attemptLogin);
@@ -488,14 +658,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Confirm modal
-    document.getElementById("confirm-ok").addEventListener("click", executeDelete);
+    document.getElementById("confirm-ok").addEventListener("click", executeConfirm);
     document.getElementById("confirm-cancel").addEventListener("click", () => {
-        pendingDeleteId = null;
+        confirmAction = null;
         document.getElementById("confirm-modal").classList.add("hidden");
     });
     document.getElementById("confirm-modal").addEventListener("click", (e) => {
         if (e.target === e.currentTarget) {
-            pendingDeleteId = null;
+            confirmAction = null;
             e.currentTarget.classList.add("hidden");
         }
     });

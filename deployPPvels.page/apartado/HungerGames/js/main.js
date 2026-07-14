@@ -40,16 +40,17 @@
    ═══════════════════════════════════════════════════════════ */
 
 // ── CONFIG ──────────────────────────────────────────────────
-// ── HUNGER CROWN CONFIG (proyecto Supabase distinto al de Minemora) ──
-const HC_SUPABASE_URL = "https://amaqyntcpusoohafrsld.supabase.co";
-const HC_SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtYXF5bnRjcHVzb29oYWZyc2xkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTg4ODQsImV4cCI6MjA5NDE5NDg4NH0.HY7fylCygBZbh50FDf4LQIHXrbKiw1pOuq15k9woNJ8"; // pega la anon key de ese proyecto (Settings → API)
+// ── CONFIG SUPABASE (único proyecto, usado por Minemora y Hunger Crown) ──
+const SUPABASE_URL = "https://amaqyntcpusoohafrsld.supabase.co";
+const SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtYXF5bnRjcHVzb29oYWZyc2xkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTg4ODQsImV4cCI6MjA5NDE5NDg4NH0.HY7fylCygBZbh50FDf4LQIHXrbKiw1pOuq15k9woNJ8";
 
-const hcDb = createClient(HC_SUPABASE_URL, HC_SUPABASE_ANON_KEY);
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function fetchHungerCrownPlayers() {
     try {
-        const { data, error } = await hcDb
+        const { data, error } = await db
             .from("jugadores_hunger_crown")
             .select("nombre, pais, frase")
             .eq("confirmado", true)
