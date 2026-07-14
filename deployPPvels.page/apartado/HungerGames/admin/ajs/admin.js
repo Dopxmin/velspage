@@ -9,24 +9,12 @@
      Supabase → Authentication → Users. NUNCA en este archivo.
    ═══════════════════════════════════════════════════════════ */
 
-// ── CONFIG ───────────────────────────────────────────────────
-const SUPABASE_URL = "https://amaqyntcpusoohafrsld.supabase.co";
-const SUPABASE_ANON_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtYXF5bnRjcHVzb29oYWZyc2xkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTg4ODQsImV4cCI6MjA5NDE5NDg4NH0.HY7fylCygBZbh50FDf4LQIHXrbKiw1pOuq15k9woNJ8";
-// ─────────────────────────────────────────────────────────────
-
-// Email del único administrador permitido.
-// Supabase ya verifica la contraseña; esto añade una capa extra
 // para que ningún otro usuario de tu proyecto pueda entrar.
 const ALLOWED_EMAIL = "admin@0fu5c.sec";
-
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ── STATE ─────────────────────────────────────────────────────
 let allPlayers = [];
 let editingId = null;
-// let pendingDeleteId = null;
 
 // ── AUTH ──────────────────────────────────────────────────────
 async function initAuth() {
@@ -403,30 +391,6 @@ function renderTopList(containerId, players, valueFn) {
         .join("");
 }
 
-// // ── DELETE CONFIRM ────────────────────────────────────────────
-// function confirmDelete(id) {
-//     const p = allPlayers.find((p) => p.id === id);
-//     if (!p) return;
-//     pendingDeleteId = id;
-//     document.getElementById("confirm-msg").textContent =
-//         `¿Seguro que quieres eliminar a "${p.username}"? Esta acción no se puede deshacer.`;
-//     document.getElementById("confirm-modal").classList.remove("hidden");
-// }
-
-// async function executeDelete() {
-//     if (!pendingDeleteId) return;
-//     const p = allPlayers.find((p) => p.id === pendingDeleteId);
-//     try {
-//         await removePlayer(pendingDeleteId);
-//         showToast(`${p?.username || "Jugador"} eliminado.`, "success");
-//         pendingDeleteId = null;
-//         document.getElementById("confirm-modal").classList.add("hidden");
-//         await loadAll();
-//     } catch (err) {
-//         showToast("Error: " + err.message, "error");
-//     }
-// }
-
 // ── TAB SWITCHING ─────────────────────────────────────────────
 function switchTab(tabId) {
     document.querySelectorAll(".admin-tab").forEach((t) => {
@@ -556,8 +520,6 @@ async function saveTributoEdit() {
         showToast("Error: " + err.message, "error");
     }
 }
-
-// let pendingDeleteTributoId = null;
 
 // ── CONFIRM MODAL GENÉRICO (players y tributos) ──────────────
 let confirmAction = null; // función a ejecutar si el usuario confirma
