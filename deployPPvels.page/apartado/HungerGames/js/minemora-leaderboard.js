@@ -6,7 +6,11 @@ let currentSort = "wins";
 // ── FETCH ────────────────────────────────────────────────────
 async function fetchPlayers() {
     try {
-        const { data, error } = await db.from("players").select("*").order("wins", { ascending: false });
+        const { data, error } = await db
+            .from("jugadores_hunger_crown")
+            .select("*")
+            .eq("confirmado", true)
+            .order("wins", { ascending: false });
         if (error) throw error;
         return data || [];
     } catch (err) {
@@ -25,7 +29,9 @@ function sortPlayers(players, sortKey) {
             case "kills":
                 return (b.kills || 0) - (a.kills || 0);
             case "kd":
-                return parseFloat(calcKD(b.kills, b.deaths)) - parseFloat(calcKD(a.kills, a.deaths));
+                return (
+                    parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0))
+                );
             case "games_played":
                 return (b.games_played || 0) - (a.games_played || 0);
             default:
@@ -37,9 +43,7 @@ function sortPlayers(players, sortKey) {
 function filterPlayers(players, query) {
     if (!query.trim()) return players;
     const q = query.toLowerCase();
-    return players.filter(
-        (p) => p.username.toLowerCase().includes(q) || (p.country && p.country.toLowerCase().includes(q)),
-    );
+    return players.filter((p) => p.nombre.toLowerCase().includes(q) || (p.pais && p.pais.toLowerCase().includes(q)));
 }
 
 function applyFiltersAndRender() {
@@ -70,19 +74,19 @@ function renderPodium(players) {
     wrapper.innerHTML = order
         .map((p, i) => {
             const rank = orderRank[i];
-            const kd = calcKD(p.kills, p.deaths);
-            const wr = calcWinRate(p.wins, p.games_played);
+            const kd = calcKD(p.kills || 0, p.deaths || 0);
+            const wr = calcWinRate(p.wins || 0, p.games_played || 0);
             return `
-      <div class="podium-card ${rankClass[rank]}" data-id="${p.id}" onclick="openPlayerModal(${p.id})">
+      <div class="podium-card ${rankClass[rank]}" data-id="${p.id}" onclick="openPlayerModal('${p.id}')">
         <div class="podium-medal">${medals[rank]}</div>
-        <img class="podium-skin" src="${getSkinUrl(p.username, 80)}" alt="${p.username}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" />
+        <img class="podium-skin" src="${getSkinUrl(p.nombre, 80)}" alt="${p.nombre}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" />
         <div class="podium-pos">${rankLabel[rank]}</div>
-        <div class="podium-name">${escapeHtml(p.username)}</div>
+        <div class="podium-name">${escapeHtml(p.nombre)}</div>
         <div class="podium-stats">
-          <div class="podium-stat-row podium-wins-badge"><span>Victorias</span><span>${p.wins}</span></div>
-          <div class="podium-stat-row"><span>Kills</span><span>${p.kills}</span></div>
+          <div class="podium-stat-row podium-wins-badge"><span>Victorias</span><span>${p.wins || 0}</span></div>
+          <div class="podium-stat-row"><span>Kills</span><span>${p.kills || 0}</span></div>
           <div class="podium-stat-row"><span>K/D</span><span>${kd}</span></div>
-          <div class="podium-stat-row"><span>Partidas</span><span>${p.games_played}</span></div>
+          <div class="podium-stat-row"><span>Partidas</span><span>${p.games_played || 0}</span></div>
           <div class="podium-stat-row"><span>Win %</span><span>${wr}%</span></div>
         </div>
       </div>`;
@@ -106,8 +110,8 @@ function renderTable(players) {
     tbody.innerHTML = players
         .map((p) => {
             const rank = globalRankMap[p.id];
-            const kd = calcKD(p.kills, p.deaths);
-            const wr = calcWinRate(p.wins, p.games_played);
+            const kd = calcKD(p.kills || 0, p.deaths || 0);
+            const wr = calcWinRate(p.wins || 0, p.games_played || 0);
             const wrNum = parseFloat(wr);
             const kdNum = parseFloat(kd);
             const rankClass = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
@@ -115,15 +119,15 @@ function renderTable(players) {
             const kdClass = kdNum >= 3 ? "kd-high" : kdNum >= 1.5 ? "kd-med" : "";
 
             return `
-      <tr class="${top3Class}" onclick="openPlayerModal(${p.id})">
+      <tr class="${top3Class}" onclick="openPlayerModal('${p.id}')">
         <td><span class="rank-cell ${rankClass}">${rank}</span></td>
-        <td><div class="player-cell"><img class="player-avatar" src="${getSkinUrl(p.username, 32)}" alt="${p.username}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" /><span class="player-name">${escapeHtml(p.username)}</span></div></td>
-        <td><span class="country-flag">${countryFlag(p.country)}</span> ${p.country || "—"}</td>
-        <td class="wins-cell">${p.wins}</td>
-        <td>${p.kills}</td>
-        <td>${p.deaths}</td>
+        <td><div class="player-cell"><img class="player-avatar" src="${getSkinUrl(p.nombre, 32)}" alt="${p.nombre}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" /><span class="player-name">${escapeHtml(p.nombre)}</span></div></td>
+        <td><span class="country-flag">${countryFlag(p.pais)}</span> ${p.pais || "—"}</td>
+        <td class="wins-cell">${p.wins || 0}</td>
+        <td>${p.kills || 0}</td>
+        <td>${p.deaths || 0}</td>
         <td class="kd-cell ${kdClass}">${kd}</td>
-        <td>${p.games_played}</td>
+        <td>${p.games_played || 0}</td>
         <td><div class="win-bar-wrap"><div class="win-bar"><div class="win-bar-fill" style="width:${Math.min(wrNum, 100)}%"></div></div><span class="win-pct-text">${wr}%</span></div></td>
       </tr>`;
         })
@@ -144,22 +148,23 @@ function renderGlobalStats(players) {
 function openPlayerModal(playerId) {
     const p = allPlayers.find((p) => p.id === playerId);
     if (!p) return;
+
     const rank = allPlayers.indexOf(p) + 1;
 
-    document.getElementById("modal-username").textContent = p.username;
-    document.getElementById("modal-country").textContent = p.country ? `${countryFlag(p.country)} ${p.country}` : "";
+    document.getElementById("modal-username").textContent = p.nombre;
+    document.getElementById("modal-country").textContent = p.pais ? `${countryFlag(p.pais)} ${p.pais}` : "";
     document.getElementById("modal-rank").textContent = `#${rank}`;
-    document.getElementById("modal-skin").src = getSkinUrl(p.username, 100);
+    document.getElementById("modal-skin").src = getSkinUrl(p.nombre, 100);
     document.getElementById("modal-skin").onerror = () => {
         document.getElementById("modal-skin").src = getFallbackSkin();
     };
-    document.getElementById("mstat-wins").textContent = p.wins;
-    document.getElementById("mstat-kills").textContent = p.kills;
-    document.getElementById("mstat-deaths").textContent = p.deaths;
-    document.getElementById("mstat-kd").textContent = calcKD(p.kills, p.deaths);
-    document.getElementById("mstat-games").textContent = p.games_played;
-    document.getElementById("mstat-winrate").textContent = calcWinRate(p.wins, p.games_played) + "%";
-    document.getElementById("modal-quote").textContent = p.quote ? `"${p.quote}"` : "";
+    document.getElementById("mstat-wins").textContent = p.wins || 0;
+    document.getElementById("mstat-kills").textContent = p.kills || 0;
+    document.getElementById("mstat-deaths").textContent = p.deaths || 0;
+    document.getElementById("mstat-kd").textContent = calcKD(p.kills || 0, p.deaths || 0);
+    document.getElementById("mstat-games").textContent = p.games_played || 0;
+    document.getElementById("mstat-winrate").textContent = calcWinRate(p.wins || 0, p.games_played || 0) + "%";
+    document.getElementById("modal-quote").textContent = p.frase ? `"${p.frase}"` : "";
     document.getElementById("player-modal").classList.remove("hidden");
 }
 

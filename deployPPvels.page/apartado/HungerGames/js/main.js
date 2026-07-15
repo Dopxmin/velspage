@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     initParticles();
     loadAll();
-    fetchHungerCrownPlayers().then(renderHungerCrown);
 
     document.querySelectorAll('.nav-link[href^="#"]').forEach((link) => {
         link.addEventListener("click", (e) => {

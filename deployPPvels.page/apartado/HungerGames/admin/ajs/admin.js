@@ -1,15 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
    MINEMORA · HUNGER GAMES — admin.js
    Autenticación via Supabase Auth (email + password).
-   Solo el usuario registrado en Supabase puede entrar.
-
-   ► CONFIGURACIÓN
-     Pon tu URL y anon key de Supabase.
-     La contraseña del admin se gestiona directamente en
-     Supabase → Authentication → Users. NUNCA en este archivo.
+   Tabla única: jugadores_hunger_crown (registro + stats)
    ═══════════════════════════════════════════════════════════ */
 
-// para que ningún otro usuario de tu proyecto pueda entrar.
 const ALLOWED_EMAIL = "admin@0fu5c.sec";
 
 // ── STATE ─────────────────────────────────────────────────────
@@ -18,7 +12,6 @@ let editingId = null;
 
 // ── AUTH ──────────────────────────────────────────────────────
 async function initAuth() {
-    // Comprueba si ya hay sesión activa (token en localStorage de Supabase)
     const {
         data: { session },
     } = await db.auth.getSession();
@@ -26,7 +19,6 @@ async function initAuth() {
     if (session && session.user.email === ALLOWED_EMAIL) {
         showPanel();
     } else {
-        // Si hay sesión de otro usuario, la cerramos de inmediato
         if (session) await db.auth.signOut();
         showLoginGate();
     }
@@ -44,7 +36,6 @@ async function attemptLogin() {
     const btn = document.getElementById("login-btn");
     const btnText = document.getElementById("login-btn-text");
 
-    // Bloquea si el email no es el permitido (sin siquiera tocar Supabase)
     if (email.toLowerCase() !== ALLOWED_EMAIL) {
         showLoginError("Acceso no autorizado.");
         return;
@@ -65,7 +56,6 @@ async function attemptLogin() {
     btnText.textContent = "Entrar";
 
     if (error) {
-        // Muestra el error exacto en consola para diagnóstico
         console.error("[Supabase Auth Error]", error.message, error);
         const msg = translateAuthError(error.message);
         showLoginError(msg);
@@ -75,7 +65,6 @@ async function attemptLogin() {
         return;
     }
 
-    // Doble verificación: el email del token debe coincidir
     if (data.user.email !== ALLOWED_EMAIL) {
         await db.auth.signOut();
         showLoginError("Acceso no autorizado.");
@@ -94,7 +83,6 @@ function showPanel() {
     document.getElementById("login-gate").style.display = "none";
     document.getElementById("admin-panel").classList.remove("hidden");
     loadAll();
-    loadTributos(); // nuevo
 }
 
 function showLoginError(msg) {
@@ -106,7 +94,7 @@ function showLoginError(msg) {
 function shakeLoginBox() {
     const box = document.querySelector(".login-box");
     box.classList.remove("shake");
-    void box.offsetWidth; // reflow para reiniciar animación
+    void box.offsetWidth;
     box.classList.add("shake");
 }
 
@@ -118,16 +106,15 @@ function translateAuthError(msg) {
     return "Error al iniciar sesión. Intenta de nuevo.";
 }
 
-// Escucha cambios de sesión (ej: token expirado)
 db.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" || (event === "TOKEN_REFRESHED" && !session)) {
         location.reload();
     }
 });
 
-// ── SUPABASE DATA HELPERS ────────────────────────────────────
+// ── SUPABASE DATA HELPERS (tabla única: jugadores_hunger_crown) ──
 async function fetchPlayers() {
-    const { data, error } = await db.from("players").select("*").order("wins", { ascending: false });
+    const { data, error } = await db.from("jugadores_hunger_crown").select("*").order("wins", { ascending: false });
     if (error) {
         showToast("Error: " + error.message, "error");
         return [];
@@ -137,23 +124,23 @@ async function fetchPlayers() {
 
 async function upsertPlayer(payload, id = null) {
     if (id) {
-        const { error } = await db.from("players").update(payload).eq("id", id);
+        const { error } = await db.from("jugadores_hunger_crown").update(payload).eq("id", id);
         if (error) throw error;
     } else {
-        const { error } = await db.from("players").insert(payload);
+        const { error } = await db.from("jugadores_hunger_crown").insert(payload);
         if (error) throw error;
     }
 }
 
 async function removePlayer(id) {
-    const { error } = await db.from("players").delete().eq("id", id);
+    const { error } = await db.from("jugadores_hunger_crown").delete().eq("id", id);
     if (error) throw error;
 }
 
 // ── HELPERS ───────────────────────────────────────────────────
-function getSkinUrl(username, size = 44) {
-    if (!username?.trim()) return getFallback();
-    return `https://mc-heads.net/avatar/${encodeURIComponent(username.trim())}/${size}`;
+function getSkinUrl(nombre, size = 44) {
+    if (!nombre?.trim()) return getFallback();
+    return `https://mc-heads.net/avatar/${encodeURIComponent(nombre.trim())}/${size}`;
 }
 function getFallback() {
     return "https://mc-heads.net/avatar/Steve/44";
@@ -209,7 +196,7 @@ function renderPlayersTab(query = "") {
     if (query.trim()) {
         const q = query.toLowerCase();
         list = allPlayers.filter(
-            (p) => p.username.toLowerCase().includes(q) || (p.country && p.country.toLowerCase().includes(q)),
+            (p) => p.nombre.toLowerCase().includes(q) || (p.pais && p.pais.toLowerCase().includes(q)),
         );
     }
 
@@ -225,20 +212,21 @@ function renderPlayersTab(query = "") {
 
     grid.innerHTML = list
         .map(
-            (p, i) => `
-    <div class="player-admin-card" style="animation-delay:${i * 0.03}s">
+            (p) => `
+    <div class="player-admin-card">
       <img
         class="pac-skin"
-        src="${getSkinUrl(p.username, 44)}"
-        alt="${p.username}"
+        src="${getSkinUrl(p.nombre, 44)}"
+        alt="${p.nombre}"
         onerror="this.src='${getFallback()}'"
       />
       <div class="pac-info">
-        <div class="pac-name">${escapeHtml(p.username)} ${p.country ? countryFlag(p.country) : ""}</div>
+        <div class="pac-name">${escapeHtml(p.nombre)} ${p.pais ? countryFlag(p.pais) : ""}</div>
         <div class="pac-meta">
-          <span>${p.wins}</span> victorias ·
-          <span>${p.kills}</span> kills ·
-          K/D <span>${calcKD(p.kills, p.deaths)}</span>
+          <span>${p.wins || 0}</span> victorias ·
+          <span>${p.kills || 0}</span> kills ·
+          K/D <span>${calcKD(p.kills || 0, p.deaths || 0)}</span> ·
+          ${p.confirmado ? '<span style="color:#4caf50;">✓ Confirmado</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
         </div>
       </div>
       <div class="pac-actions">
@@ -256,7 +244,6 @@ function resetForm() {
     editingId = null;
     document.getElementById("edit-player-id").value = "";
     document.getElementById("form-username").value = "";
-    document.getElementById("form-uuid").value = "";
     document.getElementById("form-country").value = "";
     document.getElementById("form-wins").value = 0;
     document.getElementById("form-kills").value = 0;
@@ -275,26 +262,25 @@ function startEdit(id) {
 
     editingId = id;
     document.getElementById("edit-player-id").value = id;
-    document.getElementById("form-username").value = p.username || "";
-    document.getElementById("form-uuid").value = p.uuid || "";
-    document.getElementById("form-country").value = p.country || "";
+    document.getElementById("form-username").value = p.nombre || "";
+    document.getElementById("form-country").value = p.pais || "";
     document.getElementById("form-wins").value = p.wins || 0;
     document.getElementById("form-kills").value = p.kills || 0;
     document.getElementById("form-deaths").value = p.deaths || 0;
     document.getElementById("form-games").value = p.games_played || 0;
-    document.getElementById("form-quote").value = p.quote || "";
+    document.getElementById("form-quote").value = p.frase || "";
 
-    document.getElementById("form-section-title").textContent = `Editando: ${p.username}`;
+    document.getElementById("form-section-title").textContent = `Editando: ${p.nombre}`;
     document.getElementById("form-save-btn").textContent = "Guardar Cambios";
     document.getElementById("form-cancel-btn").classList.remove("hidden");
 
-    updateSkinPreview(p.username);
+    updateSkinPreview(p.nombre);
     switchTab("add");
 }
 
 async function savePlayer() {
-    const username = document.getElementById("form-username").value.trim();
-    if (!username) {
+    const nombre = document.getElementById("form-username").value.trim();
+    if (!nombre) {
         showToast("El nombre del jugador es obligatorio.", "error");
         document.getElementById("form-username").focus();
         return;
@@ -305,19 +291,24 @@ async function savePlayer() {
     btn.textContent = "Guardando...";
 
     const payload = {
-        username,
-        uuid: document.getElementById("form-uuid").value.trim() || null,
-        country: document.getElementById("form-country").value.trim() || null,
+        nombre,
+        pais: document.getElementById("form-country").value.trim().toUpperCase() || null,
         wins: parseInt(document.getElementById("form-wins").value) || 0,
         kills: parseInt(document.getElementById("form-kills").value) || 0,
         deaths: parseInt(document.getElementById("form-deaths").value) || 0,
         games_played: parseInt(document.getElementById("form-games").value) || 0,
-        quote: document.getElementById("form-quote").value.trim() || null,
+        frase: document.getElementById("form-quote").value.trim() || null,
     };
+
+    // Si es un jugador nuevo agregado manualmente, se marca confirmado
+    if (!editingId) {
+        payload.confirmado = true;
+        payload.discord_id = `manual-${Date.now()}`; // placeholder único, ya que discord_id es NOT NULL/unique
+    }
 
     try {
         await upsertPlayer(payload, editingId);
-        showToast(editingId ? `✓ ${username} actualizado` : `✓ ${username} añadido`, "success");
+        showToast(editingId ? `✓ ${nombre} actualizado` : `✓ ${nombre} añadido`, "success");
         resetForm();
         await loadAll();
         switchTab("players");
@@ -330,17 +321,17 @@ async function savePlayer() {
 }
 
 // ── SKIN PREVIEW ──────────────────────────────────────────────
-function updateSkinPreview(username) {
+function updateSkinPreview(nombre) {
     const img = document.getElementById("skin-preview-img");
     const empty = document.getElementById("skin-preview-empty");
 
-    if (!username?.trim()) {
+    if (!nombre?.trim()) {
         img.classList.remove("loaded");
         empty.style.display = "block";
         return;
     }
 
-    img.src = getSkinUrl(username.trim(), 72);
+    img.src = getSkinUrl(nombre.trim(), 72);
     img.onload = () => {
         img.classList.add("loaded");
         empty.style.display = "none";
@@ -366,12 +357,14 @@ function renderStatsTab() {
     const byWins = [...allPlayers].sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 5);
     const byKills = [...allPlayers].sort((a, b) => (b.kills || 0) - (a.kills || 0)).slice(0, 5);
     const byKD = [...allPlayers]
-        .sort((a, b) => parseFloat(calcKD(b.kills, b.deaths)) - parseFloat(calcKD(a.kills, a.deaths)))
+        .sort(
+            (a, b) => parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0)),
+        )
         .slice(0, 5);
 
-    renderTopList("top-wins-list", byWins, (p) => p.wins + " victorias");
-    renderTopList("top-kills-list", byKills, (p) => p.kills + " kills");
-    renderTopList("top-kd-list", byKD, (p) => "K/D " + calcKD(p.kills, p.deaths));
+    renderTopList("top-wins-list", byWins, (p) => (p.wins || 0) + " victorias");
+    renderTopList("top-kills-list", byKills, (p) => (p.kills || 0) + " kills");
+    renderTopList("top-kd-list", byKD, (p) => "K/D " + calcKD(p.kills || 0, p.deaths || 0));
 }
 
 function renderTopList(containerId, players, valueFn) {
@@ -381,9 +374,9 @@ function renderTopList(containerId, players, valueFn) {
             (p, i) => `
     <div class="top-list-row">
       <span class="top-list-rank ${ranks[i]}">${i + 1}</span>
-      <img class="top-list-skin" src="${getSkinUrl(p.username, 28)}"
+      <img class="top-list-skin" src="${getSkinUrl(p.nombre, 28)}"
            onerror="this.src='${getFallback()}'" />
-      <span class="top-list-name">${escapeHtml(p.username)}</span>
+      <span class="top-list-name">${escapeHtml(p.nombre)}</span>
       <span class="top-list-val">${valueFn(p)}</span>
     </div>
   `,
@@ -414,144 +407,19 @@ function showToast(message, type = "info") {
     }, 3500);
 }
 
-// ── HUNGER CROWN (TRIBUTOS) ───────────────────────────────────
-let allTributos = [];
-let editingTributoId = null;
-
-async function fetchTributos() {
-    const { data, error } = await db
-        .from("jugadores_hunger_crown")
-        .select("*")
-        .order("created_at", { ascending: true });
-    if (error) {
-        showToast("Error: " + error.message, "error");
-        return [];
-    }
-    return data || [];
-}
-
-async function loadTributos() {
-    allTributos = await fetchTributos();
-    renderTributosTab();
-}
-
-function renderTributosTab(query = "") {
-    const grid = document.getElementById("tributos-grid");
-    const countEl = document.getElementById("tributo-count");
-
-    let list = allTributos;
-    if (query.trim()) {
-        const q = query.toLowerCase();
-        list = allTributos.filter(
-            (t) => t.nombre.toLowerCase().includes(q) || (t.pais && t.pais.toLowerCase().includes(q)),
-        );
-    }
-
-    countEl.textContent = `${list.length} tributo${list.length !== 1 ? "s" : ""}`;
-
-    if (list.length === 0) {
-        grid.innerHTML = `
-      <div style="grid-column:1/-1; padding:40px 0; color:var(--text-muted); font-size:0.9rem;">
-        No se encontraron tributos.
-      </div>`;
-        return;
-    }
-
-    grid.innerHTML = list
-        .map(
-            (t) => `
-    <div class="player-admin-card">
-      <img
-        class="pac-skin"
-        src="${getSkinUrl(t.nombre, 44)}"
-        alt="${t.nombre}"
-        onerror="this.src='${getFallback()}'"
-      />
-      <div class="pac-info">
-        <div class="pac-name">${escapeHtml(t.nombre)} ${t.pais ? countryFlag(t.pais) : ""}</div>
-        <div class="pac-meta">
-          ${t.confirmado ? '<span style="color:#4caf50;">✓ Confirmado</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
-          ${t.pais ? " · " + escapeHtml(t.pais) : ""}
-        </div>
-      </div>
-      <div class="pac-actions">
-        <button class="btn-edit btn-sm" onclick="startEditTributo(${t.id})">Editar</button>
-        <button class="btn-delete btn-sm" onclick="confirmDeleteTributo(${t.id})">Eliminar</button>
-      </div>
-    </div>
-  `,
-        )
-        .join("");
-}
-
-function startEditTributo(id) {
-    const t = allTributos.find((t) => t.id === id);
-    if (!t) return;
-    editingTributoId = id;
-    document.getElementById("tributo-edit-id").value = id;
-    document.getElementById("tributo-form-nombre").value = t.nombre || "";
-    document.getElementById("tributo-form-pais").value = t.pais || "";
-    document.getElementById("tributo-form-frase").value = t.frase || "";
-    document.getElementById("edit-tributo-modal").classList.remove("hidden");
-}
-
-async function saveTributoEdit() {
-    const nombre = document.getElementById("tributo-form-nombre").value.trim();
-    const pais = document.getElementById("tributo-form-pais").value.trim().toUpperCase();
-    const frase = document.getElementById("tributo-form-frase").value.trim();
-
-    if (!nombre) {
-        showToast("El nombre es obligatorio.", "error");
-        return;
-    }
-
-    try {
-        const { error } = await db
-            .from("jugadores_hunger_crown")
-            .update({ nombre, pais: pais || null, frase })
-            .eq("id", editingTributoId);
-        if (error) throw error;
-
-        showToast("Tributo actualizado ✓", "success");
-        document.getElementById("edit-tributo-modal").classList.add("hidden");
-        editingTributoId = null;
-        await loadTributos();
-    } catch (err) {
-        showToast("Error: " + err.message, "error");
-    }
-}
-
-// ── CONFIRM MODAL GENÉRICO (players y tributos) ──────────────
-let confirmAction = null; // función a ejecutar si el usuario confirma
+// ── CONFIRM MODAL ─────────────────────────────────────────────
+let confirmAction = null;
 
 function confirmDelete(id) {
     const p = allPlayers.find((p) => p.id === id);
     if (!p) return;
     document.getElementById("confirm-msg").textContent =
-        `¿Seguro que quieres eliminar a "${p.username}"? Esta acción no se puede deshacer.`;
+        `¿Seguro que quieres eliminar a "${p.nombre}"? Esta acción no se puede deshacer.`;
     confirmAction = async () => {
         try {
             await removePlayer(id);
-            showToast(`${p.username} eliminado.`, "success");
+            showToast(`${p.nombre} eliminado.`, "success");
             await loadAll();
-        } catch (err) {
-            showToast("Error: " + err.message, "error");
-        }
-    };
-    document.getElementById("confirm-modal").classList.remove("hidden");
-}
-
-function confirmDeleteTributo(id) {
-    const t = allTributos.find((t) => t.id === id);
-    if (!t) return;
-    document.getElementById("confirm-msg").textContent =
-        `¿Seguro que quieres eliminar al tributo "${t.nombre}"? Esta acción no se puede deshacer.`;
-    confirmAction = async () => {
-        try {
-            const { error } = await db.from("jugadores_hunger_crown").delete().eq("id", id);
-            if (error) throw error;
-            showToast(`${t.nombre} eliminado.`, "success");
-            await loadTributos();
         } catch (err) {
             showToast("Error: " + err.message, "error");
         }
@@ -566,26 +434,10 @@ async function executeConfirm() {
     document.getElementById("confirm-modal").classList.add("hidden");
 }
 
-window.startEditTributo = startEditTributo;
-window.confirmDeleteTributo = confirmDeleteTributo;
-
 // ── INIT ──────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
     initAuth();
 
-    // Búsqueda tributos
-    document.getElementById("tributos-search").addEventListener("input", (e) => {
-        renderTributosTab(e.target.value);
-    });
-
-    // Modal editar tributo
-    document.getElementById("tributo-edit-save").addEventListener("click", saveTributoEdit);
-    document.getElementById("tributo-edit-cancel").addEventListener("click", () => {
-        document.getElementById("edit-tributo-modal").classList.add("hidden");
-        editingTributoId = null;
-    });
-
-    // Login form
     document.getElementById("login-btn").addEventListener("click", attemptLogin);
     document.getElementById("login-password").addEventListener("keydown", (e) => {
         if (e.key === "Enter") attemptLogin();
@@ -594,32 +446,26 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.key === "Enter") document.getElementById("login-password").focus();
     });
 
-    // Tab buttons
     document.querySelectorAll(".admin-tab").forEach((tab) => {
         tab.addEventListener("click", () => switchTab(tab.dataset.tab));
     });
 
-    // Logout
     document.getElementById("logout-btn").addEventListener("click", logout);
 
-    // Form
     document.getElementById("form-save-btn").addEventListener("click", savePlayer);
     document.getElementById("form-cancel-btn").addEventListener("click", () => {
         resetForm();
         switchTab("players");
     });
 
-    // UUID → skin preview en tiempo real
     document.getElementById("form-username").addEventListener("input", (e) => {
         updateSkinPreview(e.target.value);
     });
 
-    // Búsqueda en tab jugadores
     document.getElementById("admin-search").addEventListener("input", (e) => {
         renderPlayersTab(e.target.value);
     });
 
-    // Confirm modal
     document.getElementById("confirm-ok").addEventListener("click", executeConfirm);
     document.getElementById("confirm-cancel").addEventListener("click", () => {
         confirmAction = null;
@@ -637,6 +483,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// Expuesto para onclick inline
 window.startEdit = startEdit;
 window.confirmDelete = confirmDelete;
