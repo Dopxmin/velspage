@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Códigos de País · Minemora</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+            rel="stylesheet" />
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body>
+        <canvas id="particles-canvas"></canvas>
+
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="brand-mine">HUNGER</span><span class="brand-mora">CROWN</span>
+                <span class="brand-separator">·</span>
+                <span class="brand-mode">CÓDIGOS DE PAÍS</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">← Volver al sitio</a>
+            </div>
+        </nav>
+
+        <header class="hero" style="min-height: 60vh">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="season-badge">ISO 3166-1 ALPHA-2</div>
+                <h1 class="hero-title">
+                    <span class="title-line-1" style="font-size: clamp(2.5rem, 6vw, 4rem)">CÓDIGOS DE</span>
+                    <span class="title-line-2" style="font-size: clamp(1.8rem, 4vw, 3rem)">PAÍS</span>
+                </h1>
+                <p class="hero-subtitle">Busca tu país y usa el código correcto al registrarte en Hunger Crown.</p>
+            </div>
+        </header>
+
+        <section class="table-section" style="padding-top: 20px">
+            <div class="table-container">
+                <div class="table-controls">
+                    <input type="text" id="search-input" class="search-bar" placeholder="Buscar país o código..." />
+                </div>
+                <div class="table-scroll">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Bandera</th>
+                                <th>País</th>
+                                <th>Código</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paises-body">
+                            <tr class="loading-row">
+                                <td colspan="3">
+                                    <div class="ember-spinner"></div>
+                                    <span>Cargando lista...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!--  FOOTER  -->
+        <footer class="footer">
+            <div class="footer-main">
+                <div class="footer-left">
+                    <div class="footer-brand-row">
+                        <img
+                            class="footer-logo"
+                            src=""
+                            alt="Evento logo"
+                            onerror="this.style.display = 'none'"
+                            loading="lazy" />
+                        <div>
+                            <div class="footer-brand-name">
+                                <span class="brand-mine">HUNGER</span><span class="brand-mora">CROWN</span>
+                                <span class="footer-brand-mode">Minemora</span>
+                            </div>
+                            <p class="footer-tagline">El torneo más épico de Minecraft PvP</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-right">
+                    <a class="footer-dev-avatar" href="../../soyasvel/index.html" target="_blank" rel="noopener">
+                        <span class="footer-dev-label">DESARROLLADO POR</span>
+
+                        <img
+                            src="https://mc-heads.net/avatar/iAsvel/48"
+                            alt="iAsvel"
+                            onerror="this.style.display = 'none'"
+                            loading="lazy" />
+                    </a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 &nbsp;|&nbsp; Minemora &amp; Vels Community</span>
+                <span class="footer-love">HECHO CON <span class="heart">♥</span> PARA LA COMUNIDAD</span>
+            </div>
+        </footer>
+
+        <script src="js/particles.js"></script>
+        <script src="js/paises.js"></script>
+    </body>
+</html>
