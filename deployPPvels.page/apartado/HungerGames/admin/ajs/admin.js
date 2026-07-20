@@ -226,12 +226,12 @@ function renderPlayersTab(query = "") {
           <span>${p.wins || 0}</span> victorias ·
           <span>${p.kills || 0}</span> kills ·
           K/D <span>${calcKD(p.kills || 0, p.deaths || 0)}</span> ·
-          ${p.confirmado ? '<span style="color:#4caf50;">✓ Confirmado</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
+          ${p.confirmado ? '<span style="color:#4caf50;">Confirmado ✓</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
         </div>
       </div>
       <div class="pac-actions">
-        <button class="btn-edit btn-sm" onclick="startEdit(${p.id})">Editar</button>
-        <button class="btn-delete btn-sm" onclick="confirmDelete(${p.id})">Eliminar</button>
+        <button class="btn-edit btn-sm" onclick="startEdit('${p.id}')">Editar</button>
+        <button class="btn-delete btn-sm" onclick="confirmDelete('${p.id}')">Eliminar</button>
       </div>
     </div>
   `,
