@@ -27,15 +27,14 @@ function countryFlag(code) {
         GT: "🇬🇹",
         PA: "🇵🇦",
         DO: "🇩🇴",
-        CU: "🇨🇺",
-        HN: "🇭🇳",
-        SV: "🇸🇻",
-        NI: "🇳🇮",
         BR: "🇧🇷",
-        PT: "🇵🇹",
-        FR: "🇫🇷",
-        DE: "🇩🇪",
-        IT: "🇮🇹",
+        SV: "🇸🇻",
+        HN: "🇭🇳",
+        NI: "🇳🇮",
+        CU: "🇨🇺",
+        PR: "🇵🇷",
+        GQ: "🇬🇶",
+        BZ: "🇧🇿",
     };
     return flags[code.toUpperCase()] || "🏳️";
 }
