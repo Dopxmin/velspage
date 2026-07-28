@@ -9,7 +9,7 @@ async function fetchPlayers() {
         const { data, error } = await db
             .from("jugadores_hunger_crown")
             .select("*")
-            .eq("confirmado", true)
+            .eq("es_titular", true)
             .order("wins", { ascending: false });
         if (error) throw error;
         return data || [];

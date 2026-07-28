@@ -1234,6 +1234,7 @@ img {
     gap: 6px;
 }
 .btn-edit,
+.btn-toggle,
 .btn-delete {
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -1251,6 +1252,22 @@ img {
 .btn-edit:hover {
     border-color: var(--ember-dark);
     color: var(--ember);
+}
+.btn-toggle-promote {
+    background: #4caf50;
+    border-color: #4caf50;
+    color: white;
+}
+.btn-toggle-promote:hover {
+    background: #4caf4fa8;
+}
+.btn-toggle-demote {
+    background: #e8841a;
+    border-color: #e8841a;
+    color: white;
+}
+.btn-toggle-demote:hover {
+    background: #e8841acc;
 }
 .btn-delete {
     background: transparent;

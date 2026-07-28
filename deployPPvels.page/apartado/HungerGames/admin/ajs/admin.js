@@ -229,11 +229,14 @@ function renderPlayersTab(query = "") {
           <span>${p.wins || 0}</span> victorias ·
           <span>${p.kills || 0}</span> kills ·
           K/D <span>${calcKD(p.kills || 0, p.deaths || 0)}</span> ·
-          ${p.confirmado ? '<span style="color:#4caf50;">Confirmado ✓</span>' : '<span style="color:#e8841a;">⏳ Pendiente</span>'}
+          ${p.es_titular ? '<span style="color:#4caf50;">Titular ✓</span>' : '<span style="color:#e8841a;">Suplente ■</span>'}
         </div>
       </div>
       <div class="pac-actions">
         <button class="btn-edit btn-sm" onclick="startEdit('${p.id}')">Editar</button>
+        <button class="btn-toggle btn-sm ${p.es_titular ? "btn-toggle-demote" : "btn-toggle-promote"}"onclick="toggleTitular('${p.id}')">
+            ${p.es_titular ? "Pasar a Suplente" : "Pasar a Titular"}
+        </button>
         <button class="btn-delete btn-sm" onclick="confirmDelete('${p.id}')">Eliminar</button>
       </div>
     </div>
@@ -410,6 +413,22 @@ function showToast(message, type = "info") {
     }, 3500);
 }
 
+// Editar titular/suplente de un jugador
+async function toggleTitular(id) {
+    const p = allPlayers.find((p) => p.id === id);
+    if (!p) return;
+
+    const nuevoEstado = !p.es_titular;
+
+    try {
+        await upsertPlayer({ es_titular: nuevoEstado }, id);
+        showToast(`${p.nombre} ahora es ${nuevoEstado ? "Titular" : "Suplente"}.`, "success");
+        await loadAll();
+    } catch (err) {
+        showToast("Error: " + err.message, "error");
+    }
+}
+
 // ── CONFIRM MODAL ─────────────────────────────────────────────
 let confirmAction = null;
 
@@ -487,4 +506,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 window.startEdit = startEdit;
+window.toggleTitular = toggleTitular;
 window.confirmDelete = confirmDelete;
