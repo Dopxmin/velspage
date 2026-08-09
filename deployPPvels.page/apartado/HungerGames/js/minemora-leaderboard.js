@@ -29,9 +29,7 @@ function sortPlayers(players, sortKey) {
             case "kills":
                 return (b.kills || 0) - (a.kills || 0);
             case "kd":
-                return (
-                    parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0))
-                );
+                return parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0));
             case "games_played":
                 return (b.games_played || 0) - (a.games_played || 0);
             default:
@@ -60,8 +58,7 @@ function renderPodium(players) {
     const top3 = players.slice(0, 3);
 
     if (top3.length === 0) {
-        wrapper.innerHTML =
-            '<p style="color:var(--text-muted); text-align:center; width:100%; padding:40px">No hay jugadores aún.</p>';
+        wrapper.innerHTML = '<p style="color:var(--text-muted); text-align:center; width:100%; padding:40px">No hay jugadores aún.</p>';
         return;
     }
 
@@ -83,12 +80,7 @@ function renderPodium(players) {
         <div class="podium-pos">${rankLabel[rank]}</div>
         <div class="podium-name">${escapeHtml(p.nombre)}</div>
         <div class="podium-stats">
-          <div class="podium-stat-row podium-wins-badge"><span>Victorias</span><span>${p.wins || 0}</span></div>
-          <div class="podium-stat-row"><span>Kills</span><span>${p.kills || 0}</span></div>
-          <div class="podium-stat-row"><span>K/D</span><span>${kd}</span></div>
-          <div class="podium-stat-row"><span>Partidas</span><span>${p.games_played || 0}</span></div>
-          <div class="podium-stat-row"><span>Win %</span><span>${wr}%</span></div>
-        </div>
+          <div class="podium-stat-row podium-wins-badge"><span>Puntaje</span><span>${p.wins || 0}</span></div>
       </div>`;
         })
         .join("");
