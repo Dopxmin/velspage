@@ -127,11 +127,10 @@ function renderTable(players) {
 // ── GLOBAL STATS ──────────────────────────────────────────────
 function renderGlobalStats(players) {
     const totalPlayers = players.length;
-    const totalGames = players.reduce((s, p) => s + (p.games_played || 0), 0);
+    const totalGames = 3;
     const totalKills = players.reduce((s, p) => s + (p.kills || 0), 0);
     animateNumber(document.getElementById("total-players"), totalPlayers);
     animateNumber(document.getElementById("total-games"), totalGames);
-    animateNumber(document.getElementById("total-kills"), totalKills);
 }
 
 // ── PLAYER MODAL ──────────────────────────────────────────────
@@ -149,8 +148,8 @@ function openPlayerModal(playerId) {
         document.getElementById("modal-skin").src = getFallbackSkin();
     };
     document.getElementById("mstat-wins").textContent = p.wins || 0;
+    document.getElementById("mstat-deaths").textContent = p.kills || 0;
     document.getElementById("mstat-games").textContent = p.games_played || 0;
-    document.getElementById("mstat-death").textContent = p.deaths || 0;
     document.getElementById("modal-quote").textContent = p.frase ? `"${p.frase}"` : "";
     document.getElementById("player-modal").classList.remove("hidden");
 }
