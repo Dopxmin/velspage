@@ -150,6 +150,7 @@ function openPlayerModal(playerId) {
     };
     document.getElementById("mstat-wins").textContent = p.wins || 0;
     document.getElementById("mstat-games").textContent = p.games_played || 0;
+    document.getElementById("mstat-death").textContent = p.deaths || 0;
     document.getElementById("modal-quote").textContent = p.frase ? `"${p.frase}"` : "";
     document.getElementById("player-modal").classList.remove("hidden");
 }
