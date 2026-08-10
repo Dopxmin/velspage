@@ -297,7 +297,6 @@ async function savePlayer() {
         nombre,
         pais: document.getElementById("form-country").value.trim().toUpperCase() || null,
         wins: parseInt(document.getElementById("form-wins").value) || 0,
-        kills: parseInt(document.getElementById("form-kills").value) || 0,
         deaths: parseInt(document.getElementById("form-deaths").value) || 0,
         games_played: parseInt(document.getElementById("form-games").value) || 0,
         frase: document.getElementById("form-quote").value.trim() || null,
