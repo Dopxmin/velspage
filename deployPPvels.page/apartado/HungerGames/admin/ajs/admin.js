@@ -250,7 +250,6 @@ function resetForm() {
     document.getElementById("form-username").value = "";
     document.getElementById("form-country").value = "";
     document.getElementById("form-wins").value = 0;
-    document.getElementById("form-kills").value = 0;
     document.getElementById("form-deaths").value = 0;
     document.getElementById("form-games").value = 0;
     document.getElementById("form-quote").value = "";
