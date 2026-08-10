@@ -81,6 +81,9 @@ function renderPodium(players) {
         <div class="podium-name">${escapeHtml(p.nombre)}</div>
         <div class="podium-stats">
           <div class="podium-stat-row podium-wins-badge"><span>Puntaje</span><span>${p.wins || 0}</span></div>
+          <div class="podium-stat-row"><span>Muertes</span><span>${p.kills || 0}</span></div>
+          <div class="podium-stat-row"><span>Partidas</span><span>${p.games_played || 0}</span></div>
+        </div>
       </div>`;
         })
         .join("");
@@ -116,11 +119,6 @@ function renderTable(players) {
         <td><div class="player-cell"><img class="player-avatar" src="${getSkinUrl(p.nombre, 32)}" alt="${p.nombre}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" /><span class="player-name">${escapeHtml(p.nombre)}</span></div></td>
         <td><span class="country-flag">${countryFlag(p.pais)}</span> ${p.pais || "—"}</td>
         <td class="wins-cell">${p.wins || 0}</td>
-        <td>${p.kills || 0}</td>
-        <td>${p.deaths || 0}</td>
-        <td class="kd-cell ${kdClass}">${kd}</td>
-        <td>${p.games_played || 0}</td>
-        <td><div class="win-bar-wrap"><div class="win-bar"><div class="win-bar-fill" style="width:${Math.min(wrNum, 100)}%"></div></div><span class="win-pct-text">${wr}%</span></div></td>
       </tr>`;
         })
         .join("");
@@ -151,11 +149,7 @@ function openPlayerModal(playerId) {
         document.getElementById("modal-skin").src = getFallbackSkin();
     };
     document.getElementById("mstat-wins").textContent = p.wins || 0;
-    document.getElementById("mstat-kills").textContent = p.kills || 0;
-    document.getElementById("mstat-deaths").textContent = p.deaths || 0;
-    document.getElementById("mstat-kd").textContent = calcKD(p.kills || 0, p.deaths || 0);
     document.getElementById("mstat-games").textContent = p.games_played || 0;
-    document.getElementById("mstat-winrate").textContent = calcWinRate(p.wins || 0, p.games_played || 0) + "%";
     document.getElementById("modal-quote").textContent = p.frase ? `"${p.frase}"` : "";
     document.getElementById("player-modal").classList.remove("hidden");
 }

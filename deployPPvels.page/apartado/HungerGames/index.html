@@ -8,7 +8,8 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&family=Rajdhani:wght@400;500;600;700&display=swap"
-            rel="stylesheet" />
+            rel="stylesheet"
+        />
         <link rel="stylesheet" href="css/style.css" />
     </head>
     <body>
@@ -88,12 +89,6 @@
             <div class="table-container">
                 <div class="table-controls">
                     <input type="text" id="search-input" class="search-bar" placeholder="Buscar jugador..." />
-                    <div class="sort-tabs">
-                        <button class="sort-tab active" data-sort="wins">Victorias</button>
-                        <button class="sort-tab" data-sort="kills">Kills</button>
-                        <button class="sort-tab" data-sort="kd">K/D</button>
-                        <button class="sort-tab" data-sort="games_played">Partidas</button>
-                    </div>
                 </div>
 
                 <div class="table-scroll">
@@ -103,12 +98,7 @@
                                 <th>#</th>
                                 <th>Jugador</th>
                                 <th>País</th>
-                                <th class="sortable" data-col="wins">Victorias</th>
-                                <th class="sortable" data-col="kills">Kills</th>
-                                <th class="sortable" data-col="deaths">Muertes</th>
-                                <th class="sortable" data-col="kd">K/D</th>
-                                <th class="sortable" data-col="games_played">Partidas</th>
-                                <th>Win %</th>
+                                <th class="sortable" data-col="wins">Puntaje</th>
                             </tr>
                         </thead>
                         <tbody id="leaderboard-body">
@@ -134,18 +124,12 @@
                 <div class="rule-card">
                     <img class="rule-icon" src="icons/sword.webp" alt="Combate" loading="lazy" />
                     <h3>Combate</h3>
-                    <p>
-                        Elimina a los demás tributos para sobrevivir. Cada kill otorga puntos extra basados en el
-                        ranking del enemigo.
-                    </p>
+                    <p>Elimina a los demás tributos para sobrevivir. Cada kill otorga puntos extra basados en el ranking del enemigo.</p>
                 </div>
                 <div class="rule-card">
                     <img class="rule-icon" src="icons/bow.png" alt="Cornucopia" loading="lazy" />
                     <h3>Cornucopia</h3>
-                    <p>
-                        Al inicio, los jugadores acceden al mapa desde distintos puntos. El centro contiene los mejores
-                        recursos.
-                    </p>
+                    <p>Al inicio, los jugadores acceden al mapa desde distintos puntos. El centro contiene los mejores recursos.</p>
                 </div>
                 <div class="rule-card">
                     <img class="rule-icon" src="icons/fire.png" alt="Borde de Fuego" loading="lazy" />
@@ -177,24 +161,12 @@
                             <span class="mstat-label">Victorias</span>
                         </div>
                         <div class="mstat">
-                            <span class="mstat-val" id="mstat-kills">—</span>
-                            <span class="mstat-label">Kills</span>
-                        </div>
-                        <div class="mstat">
                             <span class="mstat-val" id="mstat-deaths">—</span>
                             <span class="mstat-label">Muertes</span>
                         </div>
                         <div class="mstat">
-                            <span class="mstat-val" id="mstat-kd">—</span>
-                            <span class="mstat-label">K/D Ratio</span>
-                        </div>
-                        <div class="mstat">
                             <span class="mstat-val" id="mstat-games">—</span>
                             <span class="mstat-label">Partidas</span>
-                        </div>
-                        <div class="mstat">
-                            <span class="mstat-val" id="mstat-winrate">—</span>
-                            <span class="mstat-label">Win %</span>
                         </div>
                     </div>
                     <div class="modal-quote" id="modal-quote"></div>
@@ -210,12 +182,7 @@
             <div class="footer-main">
                 <div class="footer-left">
                     <div class="footer-brand-row">
-                        <img
-                            class="footer-logo"
-                            src=""
-                            alt="Evento logo"
-                            onerror="this.style.display = 'none'"
-                            loading="lazy" />
+                        <img class="footer-logo" src="" alt="Evento logo" onerror="this.style.display = 'none'" loading="lazy" />
                         <div>
                             <div class="footer-brand-name">
                                 <span class="brand-mine">HUNGER</span><span class="brand-mora">CROWN</span>
@@ -233,7 +200,8 @@
                             src="https://mc-heads.net/avatar/iAsvel/48"
                             alt="iAsvel"
                             onerror="this.style.display = 'none'"
-                            loading="lazy" />
+                            loading="lazy"
+                        />
                     </a>
                 </div>
             </div>
