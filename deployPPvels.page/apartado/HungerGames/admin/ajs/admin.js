@@ -198,9 +198,7 @@ function renderPlayersTab(query = "") {
     let list = allPlayers;
     if (query.trim()) {
         const q = query.toLowerCase();
-        list = allPlayers.filter(
-            (p) => p.nombre.toLowerCase().includes(q) || (p.pais && p.pais.toLowerCase().includes(q)),
-        );
+        list = allPlayers.filter((p) => p.nombre.toLowerCase().includes(q) || (p.pais && p.pais.toLowerCase().includes(q)));
     }
 
     countEl.textContent = `${list.length} jugador${list.length !== 1 ? "es" : ""}`;
@@ -268,13 +266,12 @@ function startEdit(id) {
 
     editingId = id;
     document.getElementById("edit-player-id").value = id;
-    document.getElementById("form-username").value = p.nombre || "";
-    document.getElementById("form-country").value = p.pais || "";
-    document.getElementById("form-wins").value = p.wins || 0;
-    document.getElementById("form-kills").value = p.kills || 0;
-    document.getElementById("form-deaths").value = p.deaths || 0;
-    document.getElementById("form-games").value = p.games_played || 0;
-    document.getElementById("form-quote").value = p.frase || "";
+    document.getElementById("form-username").value = p.nombre || ""; // Nombre
+    document.getElementById("form-country").value = p.pais || ""; // Pais
+    document.getElementById("form-wins").value = p.wins || 0; // Puntaje
+    document.getElementById("form-deaths").value = p.deaths || 0; // Muertes
+    document.getElementById("form-games").value = p.games_played || 0; // Partidas
+    document.getElementById("form-quote").value = p.frase || ""; // Frase
 
     document.getElementById("form-section-title").textContent = `Editando: ${p.nombre}`;
     document.getElementById("form-save-btn").textContent = "Guardar Cambios";
@@ -363,9 +360,7 @@ function renderStatsTab() {
     const byWins = [...allPlayers].sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 5);
     const byKills = [...allPlayers].sort((a, b) => (b.kills || 0) - (a.kills || 0)).slice(0, 5);
     const byKD = [...allPlayers]
-        .sort(
-            (a, b) => parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0)),
-        )
+        .sort((a, b) => parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0)))
         .slice(0, 5);
 
     renderTopList("top-wins-list", byWins, (p) => (p.wins || 0) + " victorias");
@@ -435,8 +430,7 @@ let confirmAction = null;
 function confirmDelete(id) {
     const p = allPlayers.find((p) => p.id === id);
     if (!p) return;
-    document.getElementById("confirm-msg").textContent =
-        `¿Seguro que quieres eliminar a "${p.nombre}"? Esta acción no se puede deshacer.`;
+    document.getElementById("confirm-msg").textContent = `¿Seguro que quieres eliminar a "${p.nombre}"? Esta acción no se puede deshacer.`;
     confirmAction = async () => {
         try {
             await removePlayer(id);
