@@ -29,7 +29,9 @@ function sortPlayers(players, sortKey) {
             case "kills":
                 return (b.kills || 0) - (a.kills || 0);
             case "kd":
-                return parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0));
+                return (
+                    parseFloat(calcKD(b.kills || 0, b.deaths || 0)) - parseFloat(calcKD(a.kills || 0, a.deaths || 0))
+                );
             case "games_played":
                 return (b.games_played || 0) - (a.games_played || 0);
             default:
@@ -58,7 +60,8 @@ function renderPodium(players) {
     const top3 = players.slice(0, 3);
 
     if (top3.length === 0) {
-        wrapper.innerHTML = '<p style="color:var(--text-muted); text-align:center; width:100%; padding:40px">No hay jugadores aún.</p>';
+        wrapper.innerHTML =
+            '<p style="color:var(--text-muted); text-align:center; width:100%; padding:40px">No hay jugadores aún.</p>';
         return;
     }
 
@@ -80,9 +83,11 @@ function renderPodium(players) {
         <div class="podium-pos">${rankLabel[rank]}</div>
         <div class="podium-name">${escapeHtml(p.nombre)}</div>
         <div class="podium-stats">
-          <div class="podium-stat-row podium-wins-badge"><span>Puntaje</span><span>${p.wins || 0}</span></div>
-          <div class="podium-stat-row"><span>Muertes</span><span>${p.kills || 0}</span></div>
+          <div class="podium-stat-row podium-wins-badge"><span>Victorias</span><span>${p.wins || 0}</span></div>
+          <div class="podium-stat-row"><span>Kills</span><span>${p.kills || 0}</span></div>
+          <div class="podium-stat-row"><span>K/D</span><span>${kd}</span></div>
           <div class="podium-stat-row"><span>Partidas</span><span>${p.games_played || 0}</span></div>
+          <div class="podium-stat-row"><span>Win %</span><span>${wr}%</span></div>
         </div>
       </div>`;
         })
@@ -119,6 +124,11 @@ function renderTable(players) {
         <td><div class="player-cell"><img class="player-avatar" src="${getSkinUrl(p.nombre, 32)}" alt="${p.nombre}" onerror="this.src='${getFallbackSkin()}'" loading="lazy" /><span class="player-name">${escapeHtml(p.nombre)}</span></div></td>
         <td><span class="country-flag">${countryFlag(p.pais)}</span> ${p.pais || "—"}</td>
         <td class="wins-cell">${p.wins || 0}</td>
+        <td>${p.kills || 0}</td>
+        <td>${p.deaths || 0}</td>
+        <td class="kd-cell ${kdClass}">${kd}</td>
+        <td>${p.games_played || 0}</td>
+        <td><div class="win-bar-wrap"><div class="win-bar"><div class="win-bar-fill" style="width:${Math.min(wrNum, 100)}%"></div></div><span class="win-pct-text">${wr}%</span></div></td>
       </tr>`;
         })
         .join("");
@@ -127,10 +137,11 @@ function renderTable(players) {
 // ── GLOBAL STATS ──────────────────────────────────────────────
 function renderGlobalStats(players) {
     const totalPlayers = players.length;
-    const totalGames = 3;
+    const totalGames = players.reduce((s, p) => s + (p.games_played || 0), 0);
     const totalKills = players.reduce((s, p) => s + (p.kills || 0), 0);
     animateNumber(document.getElementById("total-players"), totalPlayers);
     animateNumber(document.getElementById("total-games"), totalGames);
+    animateNumber(document.getElementById("total-kills"), totalKills);
 }
 
 // ── PLAYER MODAL ──────────────────────────────────────────────
@@ -148,8 +159,11 @@ function openPlayerModal(playerId) {
         document.getElementById("modal-skin").src = getFallbackSkin();
     };
     document.getElementById("mstat-wins").textContent = p.wins || 0;
-    document.getElementById("mstat-deaths").textContent = p.kills || 0;
+    document.getElementById("mstat-kills").textContent = p.kills || 0;
+    document.getElementById("mstat-deaths").textContent = p.deaths || 0;
+    document.getElementById("mstat-kd").textContent = calcKD(p.kills || 0, p.deaths || 0);
     document.getElementById("mstat-games").textContent = p.games_played || 0;
+    document.getElementById("mstat-winrate").textContent = calcWinRate(p.wins || 0, p.games_played || 0) + "%";
     document.getElementById("modal-quote").textContent = p.frase ? `"${p.frase}"` : "";
     document.getElementById("player-modal").classList.remove("hidden");
 }
