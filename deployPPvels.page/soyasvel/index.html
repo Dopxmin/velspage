@@ -449,47 +449,6 @@
         `;
                 }, 2500);
             }
-
-            // Live?
-            const TIKTOK_LIVE_URL = "https://www.tiktok.com/@soyasvel/live";
-            const STATUS_URL = "https://vels.page/.netlify/functions/live-status";
-
-            const onlineBadge = document.getElementById("onlineBadge");
-            const avatarLink = document.getElementById("avatar-link");
-
-            function applyLiveState(isLive) {
-                const avatar = avatarLink.querySelector(".profile-avatar");
-
-                if (isLive) {
-                    onlineBadge.style.display = "inline-flex";
-                    avatar.classList.add("is-live");
-                    avatarLink.href = TIKTOK_LIVE_URL;
-                    avatarLink.target = "_blank";
-                    avatarLink.rel = "noopener";
-                    avatarLink.style.cursor = "pointer";
-                    avatarLink.style.pointerEvents = "auto";
-                } else {
-                    onlineBadge.style.display = "none";
-                    avatar.classList.remove("is-live");
-                    avatarLink.href = "#";
-                    avatarLink.style.cursor = "default";
-                    avatarLink.style.pointerEvents = "none";
-                }
-            }
-
-            async function fetchLiveStatus() {
-                try {
-                    const res = await fetch(STATUS_URL);
-                    const data = await res.json();
-                    applyLiveState(data.live);
-                } catch (err) {
-                    console.warn("No se pudo verificar estado live:", err);
-                }
-            }
-
-            // Consulta al cargar y cada 30 segundos
-            fetchLiveStatus();
-            setInterval(fetchLiveStatus, 30_000);
         </script>
     </body>
 </html>
